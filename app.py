@@ -16,42 +16,128 @@ st.set_page_config(
 )
 
 # --------------------------------
-# 2. Custom Styling
+# 2. Custom Styling - FIXED
 # --------------------------------
 st.markdown("""
 <style>
-    .stApp {
-        background-color: #F5F8F7;
-    }
 
-    .main-title {
-        font-size: 40px;
-        font-weight: 800;
-        color: #123C35;
-        text-align: center;
-    }
+/* Force light theme colors */
+:root {
+    color-scheme: light;
+    --text-color: #1F2937;
+    --background-color: #F5F8F7;
+    --secondary-background-color: #FFFFFF;
+    --primary-color: #147D64;
+}
 
-    .subtitle {
-        text-align: center;
-        color: #64748B;
-        font-size: 17px;
-        margin-bottom: 30px;
-    }
+/* Main application */
+.stApp {
+    background-color: #F5F8F7 !important;
+    color: #1F2937 !important;
+}
 
-    .stButton > button {
-        background-color: #147D64;
-        color: white;
-        border-radius: 10px;
-        border: none;
-        height: 48px;
-        font-weight: bold;
-        width: 100%;
-    }
+/* Main content text */
+.stApp p,
+.stApp span,
+.stApp label,
+.stApp li,
+.stApp div[data-testid="stMarkdownContainer"],
+.stApp div[data-testid="stMarkdownContainer"] p {
+    color: #1F2937 !important;
+    opacity: 1 !important;
+}
 
-    .stButton > button:hover {
-        background-color: #0D5E4C;
-        color: white;
-    }
+/* Headings */
+h1, h2, h3, h4, h5 {
+    color: #123C35 !important;
+    opacity: 1 !important;
+}
+
+/* Main title */
+.main-title {
+    font-size: 40px;
+    font-weight: 800;
+    color: #123C35 !important;
+    text-align: center;
+}
+
+/* Subtitle */
+.subtitle {
+    text-align: center;
+    color: #64748B !important;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+/* Input fields */
+.stTextInput input,
+.stNumberInput input,
+.stDateInput input,
+.stTextArea textarea {
+    color: #1F2937 !important;
+    background-color: #FFFFFF !important;
+    -webkit-text-fill-color: #1F2937 !important;
+}
+
+/* Dropdowns and select boxes */
+.stSelectbox div[data-baseweb="select"],
+.stMultiSelect div[data-baseweb="select"] {
+    color: #1F2937 !important;
+}
+
+/* Buttons */
+.stButton > button,
+.stFormSubmitButton > button {
+    background-color: #147D64 !important;
+    color: #FFFFFF !important;
+    border-radius: 10px;
+    border: none;
+    height: 48px;
+    font-weight: bold;
+    width: 100%;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #0D5E4C !important;
+    color: #FFFFFF !important;
+}
+
+/* AI generated Markdown content */
+[data-testid="stMarkdownContainer"] {
+    color: #1F2937 !important;
+}
+
+/* Tables */
+.stMarkdown table {
+    color: #1F2937 !important;
+    background-color: #FFFFFF !important;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.stMarkdown th {
+    background-color: #123C35 !important;
+    color: #FFFFFF !important;
+    padding: 12px;
+}
+
+.stMarkdown td {
+    background-color: #FFFFFF !important;
+    color: #1F2937 !important;
+    padding: 12px;
+}
+
+/* Slider */
+.stSlider {
+    color: #147D64 !important;
+}
+
+/* Footer */
+footer {
+    visibility: hidden;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
