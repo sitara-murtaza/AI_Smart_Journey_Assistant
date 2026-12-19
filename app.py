@@ -3,90 +3,24 @@ import os
 import streamlit as st
 from groq import Groq
 from dotenv import load_dotenv
-from datetime import date
+from datetime import date, timedelta
 
-# --------------------------------
-# 1. Load Environment Variables
-# --------------------------------
+# ==========================================
+# 1. PAGE CONFIGURATION
+# ==========================================
 
 load_dotenv()
 
 st.set_page_config(
-    page_title="AI Smart Journey Assistant",
-    page_icon="🌍",
-    layout="wide"
+    page_title="Musafirly | AI Smart Journey Assistant",
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
-
-# --------------------------------
-# 2. Custom Styling
-# --------------------------------
-
-st.markdown("""
-<style>
-    .stApp {
-        background-color: #F5F8F7;
-    }
-
-    .main-title {
-        font-size: 40px;
-        font-weight: 800;
-        color: #123C35;
-        text-align: center;
-    }
-
-    .subtitle {
-        text-align: center;
-        color: #64748B;
-        font-size: 17px;
-        margin-bottom: 30px;
-    }
-
-    .stButton > button {
-        background-color: #147D64;
-        color: white;
-        border-radius: 10px;
-        border: none;
-        height: 48px;
-        font-weight: bold;
-        width: 100%;
-    }
-
-    .stButton > button:hover {
-        background-color: #0D5E4C;
-        color: white;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-
-# --------------------------------
-# 3. Application Header
-# --------------------------------
-
-st.markdown(
-    '<div class="main-title">🌍 AI Smart Journey Assistant</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div class="subtitle">'
-    'Plan smarter, travel better, and explore the world with AI.'
-    '</div>',
-    unsafe_allow_html=True
-)
-
-st.divider()
-
-
-# --------------------------------
-# 4. Groq API Configuration
-# --------------------------------
 
 GROQ_MODEL = "openai/gpt-oss-20b"
 
 api_key = os.getenv("GROQ_API_KEY")
 
-# Also support Streamlit Cloud secrets
 if not api_key:
     try:
         api_key = st.secrets["GROQ_API_KEY"]
@@ -94,105 +28,509 @@ if not api_key:
         api_key = None
 
 
-# --------------------------------
-# 5. User Input Form
-# --------------------------------
+# ==========================================
+# 2. CUSTOM CSS
+# ==========================================
 
-st.subheader("✈️ Plan Your Journey")
+st.markdown("""
+<style>
 
-with st.form("journey_form"):
+.stApp {
+    background: #F7F9FD;
+    color: #10234D;
+    font-family: 'Arial', sans-serif;
+}
 
-    col1, col2 = st.columns(2)
+header[data-testid="stHeader"] {
+    background: transparent;
+}
 
-    with col1:
+.block-container {
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+    max-width: 1450px;
+}
 
-        origin = st.text_input(
-            "Starting Location",
-            placeholder="e.g. Faisalabad, Pakistan"
-        )
+#MainMenu, footer {
+    visibility: hidden;
+}
 
-        destination = st.text_input(
-            "Destination",
-            placeholder="e.g. Hunza, Pakistan"
-        )
+/* Navigation */
 
-        start_date = st.date_input(
-            "Travel Start Date",
-            value=date.today()
-        )
+.nav-container {
+    background: white;
+    padding: 16px 22px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 15px rgba(20, 50, 100, 0.06);
+}
 
-        duration = st.slider(
-            "Number of Travel Days",
-            min_value=1,
-            max_value=30,
-            value=5
-        )
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: #103778;
+}
 
-    with col2:
+.logo-subtitle {
+    font-size: 12px;
+    color: #52627D;
+}
 
-        budget = st.number_input(
-            "Total Estimated Budget",
-            min_value=0,
-            value=50000,
-            step=5000
-        )
+.nav-links {
+    font-size: 15px;
+    color: #263653;
+    word-spacing: 22px;
+    text-align: center;
+}
 
-        currency = st.selectbox(
-            "Currency",
-            ["PKR", "USD", "EUR", "GBP", "AED"]
-        )
+.nav-button {
+    background: #103D87;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 30px;
+    font-weight: bold;
+}
 
-        travelers = st.number_input(
-            "Number of Travelers",
-            min_value=1,
-            max_value=20,
-            value=2
-        )
+/* Hero section */
 
-        travel_style = st.selectbox(
-            "Travel Style",
+.hero {
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,0.95),
+            rgba(255,255,255,0.65),
+            rgba(255,255,255,0.05)
+        ),
+        url("https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=2000&q=85");
+
+    background-size: cover;
+    background-position: center;
+    min-height: 300px;
+    border-radius: 16px;
+    padding: 55px 35px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    color: #102653;
+    font-size: 49px;
+    font-weight: 800;
+    line-height: 1.12;
+    max-width: 600px;
+}
+
+.hero p {
+    font-size: 21px;
+    color: #1E365E;
+    font-weight: 600;
+}
+
+/* Section headings */
+
+.section-heading {
+    color: #102653;
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 22px;
+    margin-bottom: 15px;
+}
+
+/* Form */
+
+.form-title {
+    color: #102653;
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.stTextInput label,
+.stNumberInput label,
+.stSelectbox label,
+.stDateInput label,
+.stSlider label,
+.stMultiSelect label,
+.stTextArea label {
+    color: #172C52 !important;
+    font-weight: 600 !important;
+}
+
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"],
+.stDateInput input,
+.stTextArea textarea {
+    background: white !important;
+    border-radius: 9px !important;
+    border-color: #DCE4F1 !important;
+}
+
+.stButton button,
+.stFormSubmitButton button {
+    background: #103D87 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 10px !important;
+    height: 48px;
+    font-weight: 700;
+    width: 100%;
+}
+
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    background: #0A2D68 !important;
+    color: white !important;
+}
+
+/* Destination cards */
+
+.destination-card {
+    background: white;
+    border: 1px solid #E4EAF4;
+    border-radius: 13px;
+    overflow: hidden;
+    padding-bottom: 12px;
+    box-shadow: 0 3px 12px rgba(20, 50, 100, 0.06);
+    margin-bottom: 12px;
+}
+
+.destination-card img {
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+}
+
+.destination-card h4 {
+    color: #102653;
+    margin: 10px 12px 3px;
+    font-size: 17px;
+}
+
+.destination-card p {
+    color: #586780;
+    margin: 0 12px;
+    font-size: 13px;
+}
+
+/* AI preview */
+
+.ai-card {
+    background: #EAF1FF;
+    border-radius: 15px;
+    padding: 22px;
+    min-height: 260px;
+}
+
+.ai-card h3 {
+    color: #102653;
+    font-size: 23px;
+}
+
+.ai-card p {
+    color: #34496C;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Feature strip */
+
+.feature-box {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 12px;
+    text-align: center;
+    border: 1px solid #E7ECF5;
+    min-height: 110px;
+}
+
+.feature-box h4 {
+    color: #123778;
+    font-size: 15px;
+}
+
+.feature-box p {
+    color: #65748C;
+    font-size: 12px;
+}
+
+/* Footer */
+
+.footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748B;
+    font-size: 13px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ==========================================
+# 3. NAVIGATION HEADER
+# ==========================================
+
+st.markdown("""
+<div class="nav-container">
+
+    <div>
+        <div class="logo">MUSAFIRLY</div>
+        <div class="logo-subtitle">
+            AI Smart Journey Assistant
+        </div>
+    </div>
+
+    <div class="nav-links">
+        Home &nbsp;&nbsp; About Us &nbsp;&nbsp;
+        Travel Tips &nbsp;&nbsp; My Trips
+    </div>
+
+    <div class="nav-button">
+        Plan Your Trip
+    </div>
+
+</div>
+""", unsafe_allow_html=True)
+
+
+# ==========================================
+# 4. HERO SECTION
+# ==========================================
+
+st.markdown("""
+<div class="hero">
+
+    <h1>
+        AI Smart Journey<br>
+        Assistant
+    </h1>
+
+    <p>
+        Plan. Explore. Travel Smarter.
+    </p>
+
+</div>
+""", unsafe_allow_html=True)
+
+
+# ==========================================
+# 5. JOURNEY PLANNING FORM
+# ==========================================
+
+st.markdown("""
+<div class="form-title">
+    Plan Your Journey
+</div>
+""", unsafe_allow_html=True)
+
+with st.container(border=True):
+
+    with st.form("journey_form"):
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+
+            origin = st.text_input(
+                "Starting Location",
+                placeholder="e.g. Faisalabad, Pakistan"
+            )
+
+        with col2:
+
+            destination = st.text_input(
+                "Destination",
+                placeholder="e.g. Hunza, Pakistan"
+            )
+
+        with col3:
+
+            start_date = st.date_input(
+                "Travel Start Date",
+                value=date.today(),
+                min_value=date.today()
+            )
+
+        col4, col5, col6 = st.columns(3)
+
+        with col4:
+
+            duration = st.slider(
+                "Number of Travel Days",
+                1, 30, 5
+            )
+
+        with col5:
+
+            budget = st.number_input(
+                "Total Estimated Budget",
+                min_value=0,
+                value=50000,
+                step=5000
+            )
+
+        with col6:
+
+            currency = st.selectbox(
+                "Currency",
+                ["PKR", "USD", "EUR", "GBP", "AED"]
+            )
+
+        col7, col8 = st.columns(2)
+
+        with col7:
+
+            travelers = st.number_input(
+                "Number of Travelers",
+                min_value=1,
+                max_value=20,
+                value=2
+            )
+
+        with col8:
+
+            travel_style = st.selectbox(
+                "Travel Style",
+                [
+                    "Budget Friendly",
+                    "Adventure",
+                    "Luxury",
+                    "Family Friendly",
+                    "Relaxing",
+                    "Cultural Exploration"
+                ]
+            )
+
+        interests = st.multiselect(
+            "Your Travel Interests",
             [
-                "Budget Friendly",
+                "Nature",
+                "Mountains",
+                "Historical Places",
+                "Food",
+                "Shopping",
+                "Beaches",
                 "Adventure",
-                "Luxury",
-                "Family Friendly",
-                "Relaxing",
-                "Cultural Exploration"
-            ]
+                "Photography",
+                "Museums",
+                "Local Culture"
+            ],
+            default=["Nature", "Photography"]
         )
 
-    st.markdown("### ❤️ Your Interests")
+        additional_notes = st.text_area(
+            "Additional Preferences",
+            placeholder="Tell us more about your ideal journey..."
+        )
 
-    interests = st.multiselect(
-        "What would you like to explore?",
-        [
-            "Nature",
-            "Mountains",
-            "Historical Places",
-            "Food",
-            "Shopping",
-            "Beaches",
-            "Adventure",
-            "Photography",
-            "Museums",
-            "Local Culture"
-        ],
-        default=["Nature", "Photography"]
+        submit = st.form_submit_button(
+            "Generate My Smart Journey",
+            use_container_width=True
+        )
+
+
+# ==========================================
+# 6. POPULAR DESTINATIONS
+# ==========================================
+
+st.markdown("""
+<div class="section-heading">
+    Popular Destinations
+</div>
+""", unsafe_allow_html=True)
+
+destinations = [
+    (
+        "Paris",
+        "Romance and Culture",
+        "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80"
+    ),
+    (
+        "Santorini",
+        "Beaches and Scenery",
+        "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80"
+    ),
+    (
+        "Tokyo",
+        "Modern and Traditional",
+        "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&q=80"
+    ),
+    (
+        "Dubai",
+        "Luxury and Adventure",
+        "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80"
+    )
+]
+
+cols = st.columns(4)
+
+for col, item in zip(cols, destinations):
+
+    name, description, image = item
+
+    with col:
+
+        st.markdown(f"""
+        <div class="destination-card">
+
+            <img src="{image}">
+
+            <h4>{name}</h4>
+
+            <p>{description}</p>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+
+# ==========================================
+# 7. AI TRAVEL PLAN PREVIEW
+# ==========================================
+
+st.markdown("""
+<div class="section-heading">
+    Your AI Travel Plan
+</div>
+""", unsafe_allow_html=True)
+
+col1, col2 = st.columns([1, 1])
+
+with col1:
+
+    st.markdown("""
+    <div class="ai-card">
+
+        <h3>Your Personalized Journey</h3>
+
+        <p>
+            Let our AI assistant create a travel experience
+            based on your destination, budget, interests
+            and travel preferences.
+        </p>
+
+        <p>
+            Receive a complete day-by-day itinerary,
+            estimated expenses, transportation suggestions
+            and personalized travel recommendations.
+        </p>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2:
+
+    st.image(
+        "https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1000&q=85",
+        use_container_width=True
     )
 
-    additional_notes = st.text_area(
-        "Additional Preferences (Optional)",
-        placeholder="Tell us anything else about your journey..."
-    )
 
-    submit = st.form_submit_button(
-        "✨ Generate My Smart Journey"
-    )
-
-
-# --------------------------------
-# 6. AI Journey Generation
-# --------------------------------
+# ==========================================
+# 8. AI JOURNEY GENERATION
+# ==========================================
 
 def generate_journey(
     origin,
@@ -210,86 +548,61 @@ def generate_journey(
     client = Groq(api_key=api_key)
 
     prompt = f"""
-    You are an intelligent AI Smart Journey Assistant.
+    You are a professional AI Smart Journey Assistant.
 
-    Your job is to create personalized, practical,
-    and well-organized travel itineraries.
+    Create a personalized and practical travel itinerary.
 
-    USER TRAVEL INFORMATION:
+    USER INFORMATION:
 
     Starting Location: {origin}
     Destination: {destination}
     Start Date: {start_date}
     Duration: {duration} days
-    Total Budget: {budget} {currency}
-    Number of Travelers: {travelers}
+    Budget: {budget} {currency}
+    Travelers: {travelers}
     Travel Style: {travel_style}
     Interests: {", ".join(interests)}
     Additional Preferences: {additional_notes}
 
-    YOUR TASK:
-
-    Create a personalized travel plan using the
-    information provided by the user.
-
-    Include these sections:
+    INCLUDE THE FOLLOWING:
 
     1. Journey Overview
-       - Starting location
-       - Destination
-       - Duration
-       - Travel style
+    2. Detailed Day-by-Day Itinerary
+    3. Suggested Places and Activities
+    4. Food Recommendations
+    5. Estimated Budget Breakdown
+    6. Transportation Suggestions
+    7. Accommodation Recommendations
+    8. Important Travel Tips
+    9. Budget Optimization
 
-    2. Day-by-Day Itinerary
-       - Day 1, Day 2, etc.
-       - Suggested places to visit
-       - Activities
-       - Suggested time allocation
-       - Food recommendations
+    RULES:
 
-    3. Estimated Budget Breakdown
-       - Transportation
-       - Accommodation
-       - Food
-       - Activities
-       - Other expenses
-       - Total estimated cost
-
-    4. Travel Recommendations
-       - Important things to carry
-       - Transportation suggestions
-       - Local travel tips
-       - Practical safety advice
-
-    5. Budget Optimization
-       - Suggest ways to save money.
-       - Keep suggestions within the user's budget.
-
-    IMPORTANT RULES:
-
-    - Personalize the journey according to the user's interests.
-    - Respect the provided budget.
-    - Make the itinerary realistic.
-    - Do not invent exact hotel prices or live availability.
-    - Clearly label costs as estimates.
-    - If information is uncertain, say so.
-    - Do not claim to have checked live bookings or weather.
+    - Personalize the journey.
+    - Respect the user's budget.
+    - Provide realistic recommendations.
+    - Clearly label prices as estimates.
+    - Never invent live hotel availability.
+    - Never claim to have checked live weather.
+    - Mention when the budget is insufficient.
     - Use clear headings and readable Markdown.
-    - If the budget seems insufficient, explain why
-      and suggest reasonable alternatives.
+    - Consider the number of travelers.
+    - Include practical safety advice.
 
-    Generate a detailed and useful travel plan.
+    Generate a detailed travel plan.
     """
 
     response = client.chat.completions.create(
+
         model=GROQ_MODEL,
+
         messages=[
             {
                 "role": "system",
                 "content": (
                     "You are a professional AI travel "
-                    "planning assistant. Give practical, "
-                    "organized, and personalized advice."
+                    "planning assistant. Provide practical, "
+                    "organized and personalized travel plans."
                 )
             },
             {
@@ -297,15 +610,16 @@ def generate_journey(
                 "content": prompt
             }
         ],
+
         max_tokens=2500
     )
 
     return response.choices[0].message.content
 
 
-# --------------------------------
-# 7. Display AI Response
-# --------------------------------
+# ==========================================
+# 9. DISPLAY GENERATED JOURNEY
+# ==========================================
 
 if submit:
 
@@ -313,14 +627,13 @@ if submit:
 
         st.error(
             "Groq API key not found. "
-            "Please configure your GROQ_API_KEY."
+            "Please configure GROQ_API_KEY."
         )
 
     elif not origin.strip() or not destination.strip():
 
         st.warning(
-            "Please enter both your starting location "
-            "and destination."
+            "Please enter both starting location and destination."
         )
 
     elif not interests:
@@ -332,7 +645,7 @@ if submit:
     else:
 
         with st.spinner(
-            "🌍 AI is preparing your personalized journey..."
+            "Preparing your personalized travel journey..."
         ):
 
             try:
@@ -356,12 +669,18 @@ if submit:
 
                 st.divider()
 
-                st.subheader("🧳 Your Smart Travel Plan")
+                st.markdown("""
+                <div class="section-heading">
+                    Your Complete Smart Travel Plan
+                </div>
+                """, unsafe_allow_html=True)
 
-                st.markdown(result)
+                with st.container(border=True):
+
+                    st.markdown(result)
 
                 st.download_button(
-                    label="📥 Download Your Travel Plan",
+                    label="Download Your Travel Plan",
                     data=result,
                     file_name="my_smart_journey.md",
                     mime="text/markdown"
@@ -373,10 +692,71 @@ if submit:
                     f"Something went wrong: {str(e)}"
                 )
 
-st.divider()
 
-st.markdown(
-    "<center>🌍 AI Smart Journey Assistant | "
-    "Powered by Groq AI</center>",
-    unsafe_allow_html=True
-)
+# ==========================================
+# 10. FEATURES SECTION
+# ==========================================
+
+st.markdown("""
+<div class="section-heading">
+    Why Choose Musafirly?
+</div>
+""", unsafe_allow_html=True)
+
+features = [
+    (
+        "Smart Recommendations",
+        "Get personalized travel suggestions."
+    ),
+    (
+        "Optimized Itineraries",
+        "Save time and explore more."
+    ),
+    (
+        "Best Travel Options",
+        "Discover suitable accommodation."
+    ),
+    (
+        "Travel Assistance",
+        "Get helpful travel guidance."
+    )
+]
+
+feature_cols = st.columns(4)
+
+for col, feature in zip(feature_cols, features):
+
+    with col:
+
+        title, description = feature
+
+        st.markdown(f"""
+        <div class="feature-box">
+
+            <h4>{title}</h4>
+
+            <p>{description}</p>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+
+# ==========================================
+# 11. FOOTER
+# ==========================================
+
+st.markdown("""
+<div class="footer">
+
+    <h3 style="color:#103D87;">MUSAFIRLY</h3>
+
+    AI Smart Journey Assistant
+
+    <p>
+        Plan smarter. Explore more. Travel better.
+    </p>
+
+    © 2026 Musafirly. All Rights Reserved.
+
+</div>
+""", unsafe_allow_html=True)
