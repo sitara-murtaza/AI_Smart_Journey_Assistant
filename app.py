@@ -15,9 +15,9 @@ from reportlab.lib import colors
 
 load_dotenv()
 
-# ==================================================
+# ==========================================
 # CONFIGURATION
-# ==================================================
+# ==========================================
 
 st.set_page_config(
     page_title="Musafirly | AI Smart Journey Assistant",
@@ -28,47 +28,27 @@ st.set_page_config(
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
-
-# ==================================================
-# POPULAR DESTINATIONS
-# ==================================================
-
 POPULAR_DESTINATIONS = [
-    {"country": "France", "city": "Paris",
-     "image": "photo-1502602898657-3e91760cbb34"},
-
-    {"country": "Greece", "city": "Santorini",
-     "image": "photo-1570077188670-e3a8d69ac5ff"},
-
-    {"country": "Japan", "city": "Tokyo",
-     "image": "photo-1540959733332-eab4deabeeaf"},
-
-    {"country": "UAE", "city": "Dubai",
-     "image": "photo-1512453979798-5ea266f8880c"},
-
-    {"country": "Italy", "city": "Rome",
-     "image": "photo-1552832230-c0197dd311b5"},
-
-    {"country": "Turkey", "city": "Istanbul",
-     "image": "photo-1524231757912-21f4fe3a7200"},
-
-    {"country": "Switzerland", "city": "Interlaken",
-     "image": "photo-1531366936337-7c912a4589a7"},
-
-    {"country": "Maldives", "city": "Malé",
-     "image": "photo-1514282401047-d79a71a590e8"}
+    ("Paris", "France", "photo-1502602898657-3e91760cbb34"),
+    ("Santorini", "Greece", "photo-1570077188670-e3a8d69ac5ff"),
+    ("Tokyo", "Japan", "photo-1540959733332-eab4deabeeaf"),
+    ("Dubai", "UAE", "photo-1512453979798-5ea266f8880c"),
+    ("Rome", "Italy", "photo-1552832230-c0197dd311b5"),
+    ("Istanbul", "Turkey", "photo-1524231757912-21f4fe3a7200"),
+    ("Interlaken", "Switzerland", "photo-1531366936337-7c912a4589a7"),
+    ("Malé", "Maldives", "photo-1514282401047-d79a71a590e8")
 ]
 
-
-# ==================================================
+# ==========================================
 # SESSION STATE
-# ==================================================
+# ==========================================
 
 defaults = {
     "page": "home",
     "selected_destination": "",
     "travel_result": "",
-    "trip_data": {}
+    "trip_data": {},
+    "history": []
 }
 
 for key, value in defaults.items():
@@ -76,132 +56,66 @@ for key, value in defaults.items():
         st.session_state[key] = value
 
 
-# ==================================================
-# CUSTOM CSS
-# ==================================================
+def navigate(page):
+    current = st.session_state.page
+
+    if current != page:
+        st.session_state.history.append(current)
+
+    st.session_state.page = page
+    st.rerun()
+
+
+def go_back():
+    if st.session_state.history:
+        previous = st.session_state.history.pop()
+        st.session_state.page = previous
+    else:
+        st.session_state.page = "home"
+
+    st.rerun()
+
+
+# ==========================================
+# CSS
+# ==========================================
 
 st.html("""
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 
 * {
     font-family: 'DM Sans', sans-serif;
 }
 
 .stApp {
-    background-color: #f8fafc;
+    background: #f8fafc;
 }
 
 .block-container {
+    max-width: 1250px;
     padding-top: 1.5rem;
     padding-bottom: 3rem;
-    max-width: 1250px;
 }
 
 header[data-testid="stHeader"] {
     background: transparent;
 }
 
-.brand {
-    font-size: 29px;
-    font-weight: 800;
-    color: #123b35;
-    letter-spacing: -1px;
-}
-
-.brand span {
-    color: #d49a55;
-}
-
-.tagline {
-    font-size: 12px;
+.brand-tagline {
     color: #64748b;
-    margin-top: -5px;
-}
-
-.hero {
-    background: linear-gradient(
-        110deg,
-        rgba(12, 47, 43, 0.96),
-        rgba(24, 83, 72, 0.91)
-    );
-    padding: 65px 45px;
-    border-radius: 22px;
-    color: white;
-    margin-top: 20px;
-    margin-bottom: 35px;
-}
-
-.hero h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 48px;
-    line-height: 1.2;
-    color: white;
-    margin-bottom: 15px;
-}
-
-.hero p {
-    color: #e1eee9;
-    font-size: 16px;
-    line-height: 1.8;
-    max-width: 650px;
-}
-
-.section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 30px;
-    color: #123b35;
-    font-weight: 700;
-    margin-top: 30px;
-    margin-bottom: 8px;
-}
-
-.section-subtitle {
-    color: #64748b;
-    font-size: 14px;
-    margin-bottom: 20px;
-}
-
-.destination-card {
-    background: white;
-    border-radius: 15px;
-    overflow: hidden;
-    border: 1px solid #e8edf0;
-    margin-bottom: 8px;
-}
-
-.destination-card img {
-    width: 100%;
-    height: 175px;
-    object-fit: cover;
-    display: block;
-}
-
-.destination-info {
-    padding: 13px 15px 3px 15px;
-}
-
-.destination-info h3 {
-    color: #123b35;
-    font-size: 17px;
-    margin: 0;
-}
-
-.destination-info p {
-    color: #64748b;
-    font-size: 13px;
-    margin-top: 5px;
+    font-size: 11px;
+    margin-top: 2px;
 }
 
 div.stButton > button {
-    border-radius: 9px;
-    border: 1px solid #174e43;
     background: #174e43;
     color: white;
+    border: 1px solid #174e43;
+    border-radius: 9px;
     font-weight: 600;
-    padding: 10px 18px;
-    transition: 0.2s;
+    min-height: 40px;
 }
 
 div.stButton > button:hover {
@@ -213,90 +127,122 @@ div.stButton > button:hover {
 div.stDownloadButton > button {
     background: #174e43;
     color: white;
-    border: none;
     border-radius: 9px;
-    padding: 12px 20px;
-}
-
-div.stDownloadButton > button:hover {
-    background: #d49a55;
-    color: white;
+    border: none;
 }
 
 div[data-testid="stForm"] {
     background: white;
     border: 1px solid #e5e9ed;
     border-radius: 15px;
-    padding: 25px;
+    padding: 23px;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: #123b35;
+    margin-top: 25px;
+}
+
+.section-subtitle {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.hero {
+    background: linear-gradient(110deg, #0c2f2b, #185348);
+    padding: 65px 45px;
+    border-radius: 20px;
+    color: white;
+    margin: 20px 0 35px;
+}
+
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 46px;
+    color: white;
+}
+
+.hero p {
+    color: #e1eee9;
+    line-height: 1.8;
+    max-width: 650px;
+}
+
+.destination-card {
+    background: white;
+    border: 1px solid #e8edf0;
+    border-radius: 13px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.destination-card img {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+}
+
+.destination-info {
+    padding: 12px;
+}
+
+.destination-info h3 {
+    color: #123b35;
+    font-size: 16px;
+    margin: 0;
+}
+
+.destination-info p {
+    color: #64748b;
+    font-size: 12px;
 }
 
 .travel-intro {
     min-height: 610px;
-    border-radius: 18px;
+    border-radius: 17px;
     overflow: hidden;
     background-image:
         linear-gradient(
             180deg,
-            rgba(12, 47, 43, 0.25),
-            rgba(12, 47, 43, 0.94)
+            rgba(12,47,43,.15),
+            rgba(12,47,43,.96)
         ),
         url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85");
     background-size: cover;
     background-position: center;
-    padding: 35px 28px;
+    padding: 30px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    color: white;
-}
-
-.travel-intro .eyebrow {
-    color: #e6bd83;
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: 700;
-    margin-bottom: 15px;
 }
 
 .travel-intro h2 {
     font-family: 'Playfair Display', serif;
-    color: white;
     font-size: 35px;
-    line-height: 1.25;
-    margin-bottom: 15px;
-}
-
-.travel-intro p {
-    color: #e4eee9;
-    font-size: 14px;
-    line-height: 1.8;
-}
-
-.travel-intro ul {
-    padding-left: 18px;
     color: white;
-    font-size: 13px;
-    line-height: 2.2;
 }
 
-.form-heading {
-    font-family: 'Playfair Display', serif;
-    color: #123b35;
-    font-size: 29px;
+.travel-intro p,
+.travel-intro li {
+    color: #e4eee9;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.travel-intro .eyebrow {
+    color: #e6bd83;
+    letter-spacing: 2px;
+    font-size: 11px;
     font-weight: 700;
-}
-
-.form-description {
-    color: #64748b;
-    font-size: 13px;
-    line-height: 1.7;
-    margin-bottom: 20px;
 }
 
 .feature-box {
     background: white;
     border: 1px solid #e5e9ed;
-    border-radius: 13px;
+    border-radius: 12px;
     padding: 20px;
     min-height: 125px;
 }
@@ -304,7 +250,6 @@ div[data-testid="stForm"] {
 .feature-box h4 {
     color: #174e43;
     font-size: 15px;
-    margin-bottom: 7px;
 }
 
 .feature-box p {
@@ -315,33 +260,21 @@ div[data-testid="stForm"] {
 
 .footer {
     text-align: center;
-    color: #000000;
-    font-size: 13px;
-    padding: 30px 0 10px 0;
-    margin-top: 45px;
+    color: #64748b;
+    font-size: 12px;
+    padding: 25px 0;
+    margin-top: 40px;
     border-top: 1px solid #e5e9ed;
 }
 
-.small-label {
-    color: #d49a55;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-@media (max-width: 768px) {
+@media(max-width:768px) {
     .travel-intro {
-        min-height: 390px;
-        margin-bottom: 15px;
-    }
-
-    .travel-intro h2 {
-        font-size: 29px;
+        min-height: 380px;
+        margin-bottom: 20px;
     }
 
     .hero h1 {
-        font-size: 34px;
+        font-size: 32px;
     }
 }
 
@@ -349,9 +282,9 @@ div[data-testid="stForm"] {
 """)
 
 
-# ==================================================
-# HEADER
-# ==================================================
+# ==========================================
+# HEADER WITH YOUR LOGO
+# ==========================================
 
 def show_header():
 
@@ -359,114 +292,107 @@ def show_header():
 
     with col1:
 
-        st.html("""
-        <div class="brand">MUSAFIR<span>LY</span></div>
-        <div class="tagline">Discover More. Travel Better.</div>
-        """)
+        logo_col, text_col = st.columns([1, 4])
+
+        with logo_col:
+            if os.path.exists("logo.webp"):
+                st.image("logo.webp", width=75)
+            else:
+                st.warning("Please add logo.webp beside app.py")
+
+        with text_col:
+            st.markdown("**MUSAFIRLY**")
+            st.markdown(
+                '<div class="brand-tagline">'
+                'Discover More. Travel Better.'
+                '</div>',
+                unsafe_allow_html=True
+            )
 
     with col2:
 
+        # Always navigates to destination selection.
         if st.button(
             "Plan Your Trip",
+            key="header_plan_trip",
             use_container_width=True
         ):
-
+            st.session_state.history = ["home"]
             st.session_state.page = "explore"
-            st.session_state.travel_result = ""
-
             st.rerun()
 
 
-# ==================================================
+def show_back_button():
+
+    if st.session_state.page != "home":
+
+        if st.button("← Back", key=f"back_{st.session_state.page}"):
+            go_back()
+
+
+# ==========================================
 # DESTINATION SELECTION
-# ==================================================
+# ==========================================
 
 def select_destination(city):
 
     st.session_state.selected_destination = city
-    st.session_state.page = "planner"
-    st.session_state.travel_result = ""
-
-    st.rerun()
+    navigate("planner")
 
 
-# ==================================================
-# POPULAR DESTINATIONS
-# ==================================================
+# ==========================================
+# DESTINATION CARDS
+# ==========================================
 
-def show_destinations():
+def show_destination_cards(destinations):
 
-    st.html("""
-    <div class="section-title">Popular Destinations</div>
-    <div class="section-subtitle">
-        Discover some of the world's most beautiful travel destinations.
-    </div>
-    """)
+    for row in range(0, len(destinations), 4):
 
-    for row in range(2):
+        columns = st.columns(4)
 
-        cols = st.columns(4)
+        for i, col in enumerate(columns):
 
-        for col_index, col in enumerate(cols):
+            index = row + i
 
-            destination = POPULAR_DESTINATIONS[
-                row * 4 + col_index
-            ]
+            if index >= len(destinations):
+                break
 
-            city = destination["city"]
-            country = destination["country"]
-
-            image_url = (
-                f"https://images.unsplash.com/"
-                f"{destination['image']}"
-                "?auto=format&fit=crop&w=700&q=80"
-            )
+            city, country, image = destinations[index]
 
             with col:
+
+                image_url = (
+                    f"https://images.unsplash.com/{image}"
+                    "?auto=format&fit=crop&w=700&q=80"
+                )
 
                 st.html(f"""
                 <div class="destination-card">
                     <img src="{image_url}">
                     <div class="destination-info">
-                        <h3>{city}</h3>
-                        <p>{country}</p>
+                        <h3>{escape(city)}</h3>
+                        <p>{escape(country)}</p>
                     </div>
                 </div>
                 """)
 
                 if st.button(
-                    f"Explore {city}",
-                    key=f"destination_{city}",
+                    "Select",
+                    key=f"select_{city}",
                     use_container_width=True
                 ):
-
                     select_destination(f"{city}, {country}")
 
-    st.markdown("<br>", unsafe_allow_html=True)
 
-    col1, col2, col3 = st.columns([1, 2, 1])
-
-    with col2:
-
-        if st.button(
-            "Explore All Destinations",
-            use_container_width=True
-        ):
-
-            st.session_state.page = "explore"
-            st.rerun()
-
-
-# ==================================================
+# ==========================================
 # HOME PAGE
-# ==================================================
+# ==========================================
 
 def show_home():
 
     st.html("""
     <div class="hero">
-
-        <div class="small-label">
+        <div style="color:#d49a55;letter-spacing:2px;font-size:12px;">
             YOUR PERSONAL TRAVEL COMPANION
         </div>
 
@@ -480,19 +406,29 @@ def show_home():
             assistant. Discover destinations, explore attractions,
             manage your budget and create your perfect itinerary.
         </p>
-
     </div>
     """)
 
-    show_destinations()
+    st.html("""
+    <div class="section-title">Popular Destinations</div>
+    <div class="section-subtitle">
+        Discover beautiful places around the world.
+    </div>
+    """)
+
+    show_destination_cards(POPULAR_DESTINATIONS)
+
+    st.markdown("---")
+
+    if st.button(
+        "Explore All Destinations",
+        use_container_width=True
+    ):
+        navigate("explore")
 
     st.html("""
     <div class="section-title">
         Why Plan Your Journey With Musafirly?
-    </div>
-
-    <div class="section-subtitle">
-        Everything you need to make your journey memorable.
     </div>
     """)
 
@@ -502,10 +438,7 @@ def show_home():
         st.html("""
         <div class="feature-box">
             <h4>Smart Trip Planning</h4>
-            <p>
-                Generate personalized travel itineraries according
-                to your preferences and travel dates.
-            </p>
+            <p>Create personalized travel itineraries.</p>
         </div>
         """)
 
@@ -513,10 +446,7 @@ def show_home():
         st.html("""
         <div class="feature-box">
             <h4>Budget Management</h4>
-            <p>
-                Explore estimated travel expenses and organize
-                your trip according to your budget.
-            </p>
+            <p>Organize your journey around your budget.</p>
         </div>
         """)
 
@@ -524,19 +454,18 @@ def show_home():
         st.html("""
         <div class="feature-box">
             <h4>Personalized Experiences</h4>
-            <p>
-                Discover attractions, local experiences and
-                activities that match your interests.
-            </p>
+            <p>Discover attractions and local activities.</p>
         </div>
         """)
 
 
-# ==================================================
-# EXPLORE ALL DESTINATIONS
-# ==================================================
+# ==========================================
+# EXPLORE DESTINATIONS
+# ==========================================
 
 def show_explore_page():
+
+    show_back_button()
 
     st.html("""
     <div class="section-title">
@@ -556,8 +485,8 @@ def show_explore_page():
 
     if st.button(
         "Plan This Destination",
-        use_container_width=True,
-        key="plan_searched_destination"
+        key="plan_destination",
+        use_container_width=True
     ):
 
         if search.strip():
@@ -567,79 +496,31 @@ def show_explore_page():
 
     st.markdown("### Popular Destinations")
 
-    filtered_destinations = POPULAR_DESTINATIONS
+    destinations = POPULAR_DESTINATIONS
 
     if search.strip():
 
-        filtered_destinations = [
-            destination
-            for destination in POPULAR_DESTINATIONS
-            if search.strip().lower() in (
-                destination["city"] + " " + destination["country"]
+        destinations = [
+            item for item in POPULAR_DESTINATIONS
+            if search.lower() in (
+                item[0] + " " + item[1]
             ).lower()
         ]
 
-        if not filtered_destinations:
-
+        if not destinations:
             st.info(
-                "No matching popular destination found. "
-                "You can still plan your trip using the destination "
-                "you entered above."
+                "No matching popular destination. "
+                "You can still plan your trip using the "
+                "destination entered above."
             )
 
-    for row in range(0, len(filtered_destinations), 4):
-
-        cols = st.columns(4)
-
-        for col_index, col in enumerate(cols):
-
-            index = row + col_index
-
-            if index >= len(filtered_destinations):
-                break
-
-            destination = filtered_destinations[index]
-
-            city = destination["city"]
-            country = destination["country"]
-
-            image_url = (
-                f"https://images.unsplash.com/"
-                f"{destination['image']}"
-                "?auto=format&fit=crop&w=700&q=80"
-            )
-
-            with col:
-
-                st.html(f"""
-                <div class="destination-card">
-                    <img src="{image_url}">
-                    <div class="destination-info">
-                        <h3>{city}</h3>
-                        <p>{country}</p>
-                    </div>
-                </div>
-                """)
-
-                if st.button(
-                    f"Explore {city}",
-                    key=f"explore_{city}",
-                    use_container_width=True
-                ):
-
-                    select_destination(f"{city}, {country}")
-
-    st.markdown("---")
-
-    if st.button("Back to Home", use_container_width=True):
-
-        st.session_state.page = "home"
-        st.rerun()
+    if destinations:
+        show_destination_cards(destinations)
 
 
-# ==================================================
+# ==========================================
 # AI JOURNEY GENERATION
-# ==================================================
+# ==========================================
 
 def generate_journey(
     departure,
@@ -649,93 +530,70 @@ def generate_journey(
     travelers,
     travel_style,
     start_date,
-    additional_preferences
+    preferences
 ):
 
     if not GROQ_API_KEY:
-
-        st.error(
-            "Groq API key is missing. "
-            "Please configure GROQ_API_KEY."
-        )
-
+        st.error("Groq API key is missing.")
         return None
 
     client = Groq(api_key=GROQ_API_KEY)
 
     prompt = f"""
-You are Musafirly, an intelligent and professional AI travel assistant.
+You are Musafirly, a professional AI travel assistant.
 
-Create a detailed, practical and personalized travel itinerary.
+Create a detailed and practical travel itinerary.
 
-TRAVEL DETAILS:
-
-Departure Location: {departure}
+Departure: {departure}
 Destination: {destination}
 Duration: {days} days
 Budget: {budget}
-Number of travelers: {travelers}
+Travelers: {travelers}
 Travel style: {travel_style}
-Travel start date: {start_date}
-Additional preferences: {additional_preferences}
+Start date: {start_date}
+Additional preferences: {preferences}
 
-REQUIREMENTS:
+Include:
 
-1. Introduce the destination.
-2. Explain the journey from the departure location to the destination.
-3. Suggest suitable domestic or international transportation.
-4. Include relevant airport or station information.
-5. Create a detailed day-by-day itinerary.
-6. Include morning, afternoon and evening activities.
-7. Suggest popular tourist attractions.
-8. Recommend local food and dining experiences.
-9. Include local transportation suggestions.
-10. Provide estimated accommodation expenses.
-11. Provide estimated food expenses.
-12. Provide estimated transportation expenses.
-13. Include estimated attraction and activity expenses.
-14. Give an estimated total budget.
-15. Include useful travel tips.
-16. Suggest what travelers should pack.
-17. Consider the number of travelers and budget.
-18. Include practical advice about travel documents and entry
-    requirements without claiming visa eligibility is confirmed.
+1. Destination introduction.
+2. Travel route from departure location.
+3. Transportation suggestions.
+4. Day-by-day itinerary.
+5. Morning, afternoon and evening activities.
+6. Tourist attractions.
+7. Local food recommendations.
+8. Accommodation suggestions.
+9. Estimated transportation expenses.
+10. Estimated food expenses.
+11. Estimated accommodation expenses.
+12. Estimated activity expenses.
+13. Total estimated budget.
+14. Useful travel tips.
+15. Packing suggestions.
+16. Travel documents and entry considerations.
 
-IMPORTANT:
-
-- The destination can be any country or city in the world.
-- Do not restrict suggestions to eight popular destinations.
-- Do not invent confirmed flight schedules, ticket prices,
-  hotel bookings or reservations.
-- Clearly label prices and costs as estimates.
-- Mention the relevant currencies.
-- Make the itinerary realistic and easy to follow.
-- Consider the departure location when recommending travel routes.
-- Do not assume the traveler is departing from a particular country.
-
-Create a complete and professionally organized travel plan.
+Important:
+- Support any destination worldwide.
+- Do not invent confirmed bookings or flight schedules.
+- Clearly label all prices as estimates.
+- Mention relevant currencies.
+- Make the plan practical and personalized.
 """
 
     try:
 
         response = client.chat.completions.create(
-
             model="openai/gpt-oss-20b",
-
             messages=[
                 {
                     "role": "system",
-                    "content": (
-                        "You are Musafirly, a professional AI "
-                        "travel planning assistant."
-                    )
+                    "content": "You are Musafirly, a professional AI travel assistant."
                 },
                 {
                     "role": "user",
                     "content": prompt
                 }
             ],
-
             temperature=0.6,
             max_completion_tokens=5000
         )
@@ -744,37 +602,29 @@ Create a complete and professionally organized travel plan.
 
     except Exception as e:
 
-        st.error(
-            f"Unable to generate your journey. "
-            f"Please try again. Error: {str(e)}"
-        )
-
+        st.error(f"Unable to generate journey: {str(e)}")
         return None
 
 
-# ==================================================
-# UPDATED TRIP PLANNING PAGE
-# ==================================================
+# ==========================================
+# TRIP PLANNER
+# ==========================================
 
 def show_planner():
 
-    st.html("""
-    <div style="margin-top:25px; margin-bottom:25px;">
-        <div class="form-heading">
-            Plan Your Smart Journey
-        </div>
+    show_back_button()
 
-        <div class="form-description">
-            Your next adventure is just a few details away.
-            Tell us about your travel preferences and let
-            Musafirly create your personalized journey.
-        </div>
+    st.html("""
+    <div class="section-title">
+        Plan Your Smart Journey
+    </div>
+
+    <div class="section-subtitle">
+        Your next adventure is just a few details away.
     </div>
     """)
 
     left, right = st.columns([0.85, 1.15], gap="large")
-
-    # LEFT SIDE - TRAVEL INTRODUCTION
 
     with left:
 
@@ -805,21 +655,9 @@ def show_planner():
         </div>
         """)
 
-    # RIGHT SIDE - TRAVEL FORM
-
     with right:
 
-        st.html("""
-        <div style="margin-bottom:18px;">
-            <div class="form-heading" style="font-size:23px;">
-                Your Journey
-            </div>
-
-            <div class="form-description">
-                Enter your travel details below to get started.
-            </div>
-        </div>
-        """)
+        st.markdown("### Your Journey")
 
         with st.form("travel_form"):
 
@@ -836,9 +674,9 @@ def show_planner():
 
             st.markdown("### Travel Details")
 
-            col1, col2 = st.columns(2)
+            c1, c2 = st.columns(2)
 
-            with col1:
+            with c1:
 
                 start_date = st.date_input(
                     "Travel start date",
@@ -860,7 +698,7 @@ def show_planner():
                     value=2
                 )
 
-            with col2:
+            with c2:
 
                 budget = st.selectbox(
                     "Your total budget",
@@ -886,12 +724,9 @@ def show_planner():
                     ]
                 )
 
-            additional_preferences = st.text_area(
+            preferences = st.text_area(
                 "Additional preferences",
-                placeholder=(
-                    "Tell us about your interests, "
-                    "food preferences or activities..."
-                ),
+                placeholder="Tell us about your interests, food preferences or activities...",
                 height=100
             )
 
@@ -903,16 +738,10 @@ def show_planner():
         if submitted:
 
             if not departure.strip():
-
-                st.warning(
-                    "Please enter your departure location."
-                )
+                st.warning("Please enter your departure location.")
 
             elif not destination.strip():
-
-                st.warning(
-                    "Please enter your destination."
-                )
+                st.warning("Please enter your destination.")
 
             else:
 
@@ -921,14 +750,14 @@ def show_planner():
                 ):
 
                     result = generate_journey(
-                        departure=departure.strip(),
-                        destination=destination.strip(),
-                        days=days,
-                        budget=budget,
-                        travelers=travelers,
-                        travel_style=travel_style,
-                        start_date=start_date,
-                        additional_preferences=additional_preferences
+                        departure.strip(),
+                        destination.strip(),
+                        days,
+                        budget,
+                        travelers,
+                        travel_style,
+                        start_date,
+                        preferences
                     )
 
                 if result:
@@ -941,73 +770,52 @@ def show_planner():
                         "days": days,
                         "budget": budget,
                         "travelers": travelers,
-                        "start_date": str(start_date)
+                        "start_date": str(start_date),
+                        "travel_style": travel_style,
+                        "preferences": preferences
                     }
 
-                    st.session_state.page = "result"
-
-                    st.rerun()
-
-    # BOTTOM FEATURE SECTION
+                    navigate("result")
 
     st.markdown("---")
 
-    st.html("""
-    <div style="text-align:center; margin-top:25px; margin-bottom:20px;">
-
-        <div class="section-title" style="font-size:24px;">
-            Everything You Need for a Better Journey
-        </div>
-
-        <div class="section-subtitle">
-            Plan your trip with confidence and make every moment count.
-        </div>
-
-    </div>
-    """)
+    st.markdown(
+        "<h3 style='text-align:center;color:#174e43;'>"
+        "Everything You Need for a Better Journey"
+        "</h3>",
+        unsafe_allow_html=True
+    )
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
-
         st.html("""
         <div class="feature-box">
             <h4>Smart Itinerary</h4>
-            <p>
-                Get a day-by-day travel plan based on your destination
-                and personal preferences.
-            </p>
+            <p>Get a day-by-day travel plan.</p>
         </div>
         """)
 
     with c2:
-
         st.html("""
         <div class="feature-box">
             <h4>Budget Planning</h4>
-            <p>
-                Understand estimated travel expenses and
-                organize your journey within your budget.
-            </p>
+            <p>Understand your estimated travel expenses.</p>
         </div>
         """)
 
     with c3:
-
         st.html("""
         <div class="feature-box">
             <h4>Travel Experiences</h4>
-            <p>
-                Discover attractions, food and activities
-                worth exploring at your destination.
-            </p>
+            <p>Discover attractions and activities.</p>
         </div>
         """)
 
 
-# ==================================================
+# ==========================================
 # PDF GENERATION
-# ==================================================
+# ==========================================
 
 def generate_pdf(content, departure, destination):
 
@@ -1042,13 +850,10 @@ def generate_pdf(content, departure, destination):
 
     story = [
         Paragraph("MUSAFIRLY", title_style),
-
         Paragraph(
-            f"Travel Plan: {escape(departure)} to "
-            f"{escape(destination)}",
+            f"Travel Plan: {escape(departure)} to {escape(destination)}",
             styles["Heading2"]
         ),
-
         Spacer(1, 15)
     ]
 
@@ -1057,41 +862,28 @@ def generate_pdf(content, departure, destination):
         line = line.strip()
 
         if not line:
-
             story.append(Spacer(1, 7))
 
         elif line.startswith("#"):
-
             heading = line.lstrip("#").strip()
 
             story.append(
-                Paragraph(
-                    escape(heading),
-                    styles["Heading2"]
-                )
+                Paragraph(escape(heading), styles["Heading2"])
             )
 
         elif line.startswith("**") and line.endswith("**"):
-
             heading = line.strip("*").strip()
 
             story.append(
-                Paragraph(
-                    escape(heading),
-                    styles["Heading3"]
-                )
+                Paragraph(escape(heading), styles["Heading3"])
             )
 
         else:
-
             story.append(
-                Paragraph(
-                    escape(line),
-                    body_style
-                )
+                Paragraph(escape(line), body_style)
             )
 
-    story.append(Spacer(1, 25))
+    story.append(Spacer(1, 20))
 
     story.append(
         Paragraph(
@@ -1107,24 +899,18 @@ def generate_pdf(content, departure, destination):
     return buffer.getvalue()
 
 
-# ==================================================
-# TRAVEL RESULT PAGE
-# ==================================================
+# ==========================================
+# RESULT PAGE
+# ==========================================
 
 def show_result():
 
+    show_back_button()
+
     trip = st.session_state.trip_data
 
-    departure = trip.get(
-        "departure",
-        "Departure location"
-    )
-
-    destination = trip.get(
-        "destination",
-        "Your Destination"
-    )
-
+    departure = trip.get("departure", "")
+    destination = trip.get("destination", "")
     result = st.session_state.travel_result
 
     st.html("""
@@ -1133,7 +919,7 @@ def show_result():
     </div>
 
     <div class="section-subtitle">
-        Your journey is ready. Explore your personalized itinerary below.
+        Your journey is ready. Explore your personalized itinerary.
     </div>
     """)
 
@@ -1157,7 +943,7 @@ def show_result():
     )
 
     st.download_button(
-        label="Download Travel Plan as PDF",
+        "Download Travel Plan as PDF",
         data=pdf_file,
         file_name=filename,
         mime="application/pdf",
@@ -1165,39 +951,37 @@ def show_result():
     )
 
     if st.button(
-        "Plan Your Trip Again",
+        "Plan Another Trip",
         use_container_width=True
     ):
 
-        st.session_state.page = "home"
-        st.session_state.travel_result = ""
         st.session_state.selected_destination = ""
+        st.session_state.travel_result = ""
+        st.session_state.trip_data = {}
+        st.session_state.history = ["home"]
+        st.session_state.page = "explore"
 
         st.rerun()
 
 
-# ==================================================
+# ==========================================
 # FOOTER
-# ==================================================
+# ==========================================
 
 def show_footer():
 
     st.html("""
     <div class="footer">
-
         <strong>MUSAFIRLY</strong><br>
-
         Discover More. Travel Better.<br><br>
-
         Your journey, intelligently planned.
-
     </div>
     """)
 
 
-# ==================================================
+# ==========================================
 # MAIN APPLICATION
-# ==================================================
+# ==========================================
 
 show_header()
 
