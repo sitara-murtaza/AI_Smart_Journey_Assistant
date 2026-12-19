@@ -79,12 +79,6 @@ header[data-testid="stHeader"] {
     color: #52627D;
 }
 
-.nav-links {
-    font-size: 15px;
-    color: #263653;
-    text-align: center;
-}
-
 .nav-button {
     background: #103D87;
     color: white;
@@ -127,7 +121,7 @@ header[data-testid="stHeader"] {
     font-weight: 600;
 }
 
-/* Section headings */
+/* Headings */
 
 .section-heading {
     color: #102653;
@@ -144,7 +138,7 @@ header[data-testid="stHeader"] {
     margin-bottom: 15px;
 }
 
-/* Form styling */
+/* Form */
 
 .stTextInput label,
 .stNumberInput label,
@@ -214,7 +208,7 @@ header[data-testid="stHeader"] {
     font-size: 13px;
 }
 
-/* AI preview */
+/* AI Preview */
 
 .ai-card {
     background: #EAF1FF;
@@ -264,15 +258,6 @@ header[data-testid="stHeader"] {
     font-size: 13px;
 }
 
-/* Generated travel plan */
-
-.travel-result {
-    background: white;
-    border: 1px solid #E4EAF4;
-    border-radius: 14px;
-    padding: 22px;
-}
-
 @media (max-width: 768px) {
 
     .hero {
@@ -282,10 +267,6 @@ header[data-testid="stHeader"] {
 
     .hero h1 {
         font-size: 34px;
-    }
-
-    .nav-links {
-        display: none;
     }
 
 }
@@ -308,13 +289,6 @@ st.html("""
         </div>
     </div>
 
-    <div class="nav-links">
-        Home &nbsp;&nbsp;
-        About Us &nbsp;&nbsp;
-        Travel Tips &nbsp;&nbsp;
-        My Trips
-    </div>
-
     <div class="nav-button">
         Plan Your Trip
     </div>
@@ -324,233 +298,7 @@ st.html("""
 
 
 # ==========================================
-# 4. HERO SECTION
-# ==========================================
-
-st.html("""
-<div class="hero">
-
-    <h1>
-        AI Smart Journey<br>
-        Assistant
-    </h1>
-
-    <p>
-        Plan. Explore. Travel Smarter.
-    </p>
-
-</div>
-""")
-
-
-# ==========================================
-# 5. JOURNEY PLANNING FORM
-# ==========================================
-
-st.html("""
-<div class="form-title">
-    Plan Your Journey
-</div>
-""")
-
-with st.container(border=True):
-
-    with st.form("journey_form"):
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            origin = st.text_input(
-                "Starting Location",
-                placeholder="e.g. Faisalabad, Pakistan"
-            )
-
-        with col2:
-            destination = st.text_input(
-                "Destination",
-                placeholder="e.g. Hunza, Pakistan"
-            )
-
-        with col3:
-            start_date = st.date_input(
-                "Travel Start Date",
-                value=date.today(),
-                min_value=date.today()
-            )
-
-        col4, col5, col6 = st.columns(3)
-
-        with col4:
-            duration = st.slider(
-                "Number of Travel Days",
-                min_value=1,
-                max_value=30,
-                value=5
-            )
-
-        with col5:
-            budget = st.number_input(
-                "Total Estimated Budget",
-                min_value=0,
-                value=50000,
-                step=5000
-            )
-
-        with col6:
-            currency = st.selectbox(
-                "Currency",
-                ["PKR", "USD", "EUR", "GBP", "AED"]
-            )
-
-        col7, col8 = st.columns(2)
-
-        with col7:
-            travelers = st.number_input(
-                "Number of Travelers",
-                min_value=1,
-                max_value=20,
-                value=2
-            )
-
-        with col8:
-            travel_style = st.selectbox(
-                "Travel Style",
-                [
-                    "Budget Friendly",
-                    "Adventure",
-                    "Luxury",
-                    "Family Friendly",
-                    "Relaxing",
-                    "Cultural Exploration"
-                ]
-            )
-
-        interests = st.multiselect(
-            "Your Travel Interests",
-            [
-                "Nature",
-                "Mountains",
-                "Historical Places",
-                "Food",
-                "Shopping",
-                "Beaches",
-                "Adventure",
-                "Photography",
-                "Museums",
-                "Local Culture"
-            ],
-            default=["Nature", "Photography"]
-        )
-
-        additional_notes = st.text_area(
-            "Additional Preferences",
-            placeholder="Tell us more about your ideal journey..."
-        )
-
-        submit = st.form_submit_button(
-            "Generate My Smart Journey",
-            use_container_width=True
-        )
-
-
-# ==========================================
-# 6. POPULAR DESTINATIONS
-# ==========================================
-
-st.html("""
-<div class="section-heading">
-    Popular Destinations
-</div>
-""")
-
-destinations = [
-    (
-        "Paris",
-        "Romance and Culture",
-        "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80"
-    ),
-    (
-        "Santorini",
-        "Beaches and Scenery",
-        "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80"
-    ),
-    (
-        "Tokyo",
-        "Modern and Traditional",
-        "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&q=80"
-    ),
-    (
-        "Dubai",
-        "Luxury and Adventure",
-        "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80"
-    )
-]
-
-cols = st.columns(4)
-
-for col, item in zip(cols, destinations):
-
-    name, description, image_url = item
-
-    with col:
-
-        st.html(f"""
-        <div class="destination-card">
-
-            <img src="{image_url}" alt="{name}">
-
-            <h4>{name}</h4>
-
-            <p>{description}</p>
-
-        </div>
-        """)
-
-
-# ==========================================
-# 7. AI TRAVEL PLAN PREVIEW
-# ==========================================
-
-st.html("""
-<div class="section-heading">
-    Your AI Travel Plan
-</div>
-""")
-
-col1, col2 = st.columns(2)
-
-with col1:
-
-    st.html("""
-    <div class="ai-card">
-
-        <h3>Your Personalized Journey</h3>
-
-        <p>
-            Let our AI assistant create a travel experience
-            based on your destination, budget, interests
-            and travel preferences.
-        </p>
-
-        <p>
-            Receive a complete day-by-day itinerary,
-            estimated expenses, transportation suggestions
-            and personalized travel recommendations.
-        </p>
-
-    </div>
-    """)
-
-with col2:
-
-    st.image(
-        "https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1000&q=85",
-        use_container_width=True
-    )
-
-
-# ==========================================
-# 8. AI JOURNEY GENERATION FUNCTION
+# 4. AI JOURNEY GENERATION FUNCTION
 # ==========================================
 
 def generate_journey(
@@ -639,7 +387,176 @@ def generate_journey(
 
 
 # ==========================================
-# 9. DISPLAY GENERATED JOURNEY
+# 5. DISPLAY GENERATED RESULT
+# ==========================================
+
+if "journey_result" in st.session_state:
+
+    st.title("Your Personalized Smart Journey")
+
+    st.markdown("---")
+
+    st.markdown(st.session_state["journey_result"])
+
+    st.markdown("---")
+
+    st.download_button(
+        label="Download Your Travel Plan",
+        data=st.session_state["journey_result"],
+        file_name="my_smart_journey.md",
+        mime="text/markdown",
+        use_container_width=True
+    )
+
+    if st.button("Plan Another Journey"):
+
+        del st.session_state["journey_result"]
+
+        st.rerun()
+
+    st.stop()
+
+
+# ==========================================
+# 6. HERO SECTION
+# ==========================================
+
+st.html("""
+<div class="hero">
+
+    <h1>
+        AI Smart Journey<br>
+        Assistant
+    </h1>
+
+    <p>
+        Plan. Explore. Travel Smarter.
+    </p>
+
+</div>
+""")
+
+
+# ==========================================
+# 7. JOURNEY PLANNING FORM
+# ==========================================
+
+st.html("""
+<div class="form-title">
+    Plan Your Journey
+</div>
+""")
+
+with st.container(border=True):
+
+    with st.form("journey_form"):
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+
+            origin = st.text_input(
+                "Starting Location",
+                placeholder="e.g. Faisalabad, Pakistan"
+            )
+
+        with col2:
+
+            destination = st.text_input(
+                "Destination",
+                placeholder="e.g. Hunza, Pakistan"
+            )
+
+        with col3:
+
+            start_date = st.date_input(
+                "Travel Start Date",
+                value=date.today(),
+                min_value=date.today()
+            )
+
+        col4, col5, col6 = st.columns(3)
+
+        with col4:
+
+            duration = st.slider(
+                "Number of Travel Days",
+                min_value=1,
+                max_value=30,
+                value=5
+            )
+
+        with col5:
+
+            budget = st.number_input(
+                "Total Estimated Budget",
+                min_value=0,
+                value=50000,
+                step=5000
+            )
+
+        with col6:
+
+            currency = st.selectbox(
+                "Currency",
+                ["PKR", "USD", "EUR", "GBP", "AED"]
+            )
+
+        col7, col8 = st.columns(2)
+
+        with col7:
+
+            travelers = st.number_input(
+                "Number of Travelers",
+                min_value=1,
+                max_value=20,
+                value=2
+            )
+
+        with col8:
+
+            travel_style = st.selectbox(
+                "Travel Style",
+                [
+                    "Budget Friendly",
+                    "Adventure",
+                    "Luxury",
+                    "Family Friendly",
+                    "Relaxing",
+                    "Cultural Exploration"
+                ]
+            )
+
+        interests = st.multiselect(
+            "Your Travel Interests",
+            [
+                "Nature",
+                "Mountains",
+                "Historical Places",
+                "Food",
+                "Shopping",
+                "Beaches",
+                "Adventure",
+                "Photography",
+                "Museums",
+                "Local Culture"
+            ],
+            default=["Nature", "Photography"]
+        )
+
+        additional_notes = st.text_area(
+            "Additional Preferences",
+            placeholder="Tell us more about your ideal journey..."
+        )
+
+        submit = st.form_submit_button(
+            "Generate My Smart Journey",
+            use_container_width=True
+        )
+
+
+# ==========================================
+# 8. PROCESS FORM SUBMISSION
 # ==========================================
 
 if submit:
@@ -666,7 +583,7 @@ if submit:
     else:
 
         with st.spinner(
-            "Preparing your personalized travel journey..."
+            "Preparing your personalized journey..."
         ):
 
             try:
@@ -684,28 +601,9 @@ if submit:
                     additional_notes=additional_notes
                 )
 
-                st.success(
-                    "Your personalized journey is ready!"
-                )
+                st.session_state["journey_result"] = result
 
-                st.divider()
-
-                st.html("""
-                <div class="section-heading">
-                    Your Complete Smart Travel Plan
-                </div>
-                """)
-
-                with st.container(border=True):
-
-                    st.markdown(result)
-
-                st.download_button(
-                    label="Download Your Travel Plan",
-                    data=result,
-                    file_name="my_smart_journey.md",
-                    mime="text/markdown"
-                )
+                st.rerun()
 
             except Exception as e:
 
@@ -715,7 +613,103 @@ if submit:
 
 
 # ==========================================
-# 10. FEATURES SECTION
+# 9. POPULAR DESTINATIONS
+# ==========================================
+
+st.html("""
+<div class="section-heading">
+    Popular Destinations
+</div>
+""")
+
+destinations = [
+    (
+        "Paris",
+        "Romance and Culture",
+        "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80"
+    ),
+    (
+        "Santorini",
+        "Beaches and Scenery",
+        "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80"
+    ),
+    (
+        "Tokyo",
+        "Modern and Traditional",
+        "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&q=80"
+    ),
+    (
+        "Dubai",
+        "Luxury and Adventure",
+        "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80"
+    )
+]
+
+cols = st.columns(4)
+
+for col, item in zip(cols, destinations):
+
+    name, description, image_url = item
+
+    with col:
+
+        st.html(f"""
+        <div class="destination-card">
+
+            <img src="{image_url}" alt="{name}">
+
+            <h4>{name}</h4>
+
+            <p>{description}</p>
+
+        </div>
+        """)
+
+
+# ==========================================
+# 10. AI TRAVEL PLAN PREVIEW
+# ==========================================
+
+st.html("""
+<div class="section-heading">
+    Your AI Travel Plan
+</div>
+""")
+
+col1, col2 = st.columns(2)
+
+with col1:
+
+    st.html("""
+    <div class="ai-card">
+
+        <h3>Your Personalized Journey</h3>
+
+        <p>
+            Let our AI assistant create a travel experience
+            based on your destination, budget, interests
+            and travel preferences.
+        </p>
+
+        <p>
+            Receive a complete day-by-day itinerary,
+            estimated expenses, transportation suggestions
+            and personalized travel recommendations.
+        </p>
+
+    </div>
+    """)
+
+with col2:
+
+    st.image(
+        "https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1000&q=85",
+        use_container_width=True
+    )
+
+
+# ==========================================
+# 11. FEATURES SECTION
 # ==========================================
 
 st.html("""
@@ -763,7 +757,7 @@ for col, feature in zip(feature_cols, features):
 
 
 # ==========================================
-# 11. FOOTER
+# 12. FOOTER
 # ==========================================
 
 st.html("""
