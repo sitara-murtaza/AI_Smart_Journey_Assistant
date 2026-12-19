@@ -1,9 +1,25 @@
 
 import os
+import re
+import io
 import streamlit as st
 from groq import Groq
 from dotenv import load_dotenv
 from datetime import date
+
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    HRFlowable
+)
+from reportlab.lib.units import inch
+from xml.sax.saxutils import escape
+
 
 # ==========================================
 # 1. PAGE CONFIGURATION
@@ -79,12 +95,11 @@ header[data-testid="stHeader"] {
     color: #52627D;
 }
 
-.nav-button {
-    background: #103D87;
-    color: white;
-    padding: 13px 22px;
-    border-radius: 30px;
-    font-weight: bold;
+.tagline {
+    font-size: 13px;
+    color: #52627D;
+    margin-top: 5px;
+    font-weight: 500;
 }
 
 /* Hero */
@@ -208,7 +223,7 @@ header[data-testid="stHeader"] {
     font-size: 13px;
 }
 
-/* AI Preview */
+/* AI preview */
 
 .ai-card {
     background: #EAF1FF;
@@ -259,7 +274,6 @@ header[data-testid="stHeader"] {
 }
 
 @media (max-width: 768px) {
-
     .hero {
         padding: 35px 20px;
         min-height: 240px;
@@ -268,7 +282,6 @@ header[data-testid="stHeader"] {
     .hero h1 {
         font-size: 34px;
     }
-
 }
 
 </style>
@@ -276,29 +289,217 @@ header[data-testid="stHeader"] {
 
 
 # ==========================================
-# 3. NAVIGATION HEADER
+# 3. PDF GENERATION FUNCTION
 # ==========================================
 
-st.html("""
-<div class="nav-container">
+def generate_pdf(content):
 
-    <div>
-        <div class="logo">MUSAFIRLY</div>
-        <div class="logo-subtitle">
-            AI Smart Journey Assistant
+    buffer = io.BytesIO()
+
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=50,
+        leftMargin=50,
+        topMargin=50,
+        bottomMargin=50
+    )
+
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Title"],
+        fontName="Helvetica-Bold",
+        fontSize=23,
+        leading=30,
+        textColor=colors.HexColor("#103778"),
+        alignment=TA_CENTER,
+        spaceAfter=15
+    )
+
+    heading_style = ParagraphStyle(
+        "CustomHeading",
+        parent=styles["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=15,
+        leading=20,
+        textColor=colors.HexColor("#103778"),
+        spaceBefore=14,
+        spaceAfter=8
+    )
+
+    body_style = ParagraphStyle(
+        "CustomBody",
+        parent=styles["BodyText"],
+        fontName="Helvetica",
+        fontSize=10,
+        leading=16,
+        textColor=colors.HexColor("#263653"),
+        spaceAfter=7
+    )
+
+    story = []
+
+    story.append(
+        Paragraph("MUSAFIRLY", title_style)
+    )
+
+    story.append(
+        Paragraph(
+            "Your Personalized Smart Travel Plan",
+            ParagraphStyle(
+                "Subtitle",
+                parent=body_style,
+                alignment=TA_CENTER,
+                textColor=colors.HexColor("#64748B"),
+                fontSize=11
+            )
+        )
+    )
+
+    story.append(Spacer(1, 15))
+
+    story.append(
+        HRFlowable(
+            width="100%",
+            thickness=1,
+            color=colors.HexColor("#DCE4F1")
+        )
+    )
+
+    story.append(Spacer(1, 15))
+
+    for line in content.split("\n"):
+
+        line = line.strip()
+
+        if not line:
+            story.append(Spacer(1, 5))
+            continue
+
+        if line.startswith("# "):
+
+            text = escape(line[2:])
+
+            story.append(
+                Paragraph(text, heading_style)
+            )
+
+        elif line.startswith("## "):
+
+            text = escape(line[3:])
+
+            story.append(
+                Paragraph(text, heading_style)
+            )
+
+        elif line.startswith("### "):
+
+            text = escape(line[4:])
+
+            story.append(
+                Paragraph(
+                    text,
+                    ParagraphStyle(
+                        "SmallHeading",
+                        parent=heading_style,
+                        fontSize=12
+                    )
+                )
+            )
+
+        elif line.startswith(("- ", "* ")):
+
+            text = escape(line[2:])
+
+            story.append(
+                Paragraph(
+                    "&#8226; " + text,
+                    body_style
+                )
+            )
+
+        elif re.match(r"^\d+\.\s", line):
+
+            text = escape(line)
+
+            story.append(
+                Paragraph(text, body_style)
+            )
+
+        else:
+
+            text = escape(line)
+
+            text = re.sub(
+                r"\*\*(.*?)\*\*",
+                r"<b>\1</b>",
+                text
+            )
+
+            text = re.sub(
+                r"\*(.*?)\*",
+                r"<i>\1</i>",
+                text
+            )
+
+            story.append(
+                Paragraph(text, body_style)
+            )
+
+    doc.build(story)
+
+    pdf = buffer.getvalue()
+
+    buffer.close()
+
+    return pdf
+
+
+# ==========================================
+# 4. NAVIGATION HEADER
+# ==========================================
+
+nav_col1, nav_col2 = st.columns([4, 1])
+
+with nav_col1:
+
+    st.html("""
+    <div class="nav-container">
+
+        <div>
+            <div class="logo">MUSAFIRLY</div>
+
+            <div class="logo-subtitle">
+                AI Smart Journey Assistant
+            </div>
+
+            <div class="tagline">
+                Discover More. Travel Better.
+            </div>
         </div>
-    </div>
 
-    <div class="nav-button">
-        Plan Your Trip
     </div>
+    """)
 
-</div>
-""")
+with nav_col2:
+
+    st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+
+    if st.button(
+        "Plan Your Trip",
+        key="nav_plan_button",
+        use_container_width=True
+    ):
+
+        st.session_state.pop("journey_result", None)
+
+        st.rerun()
 
 
 # ==========================================
-# 4. AI JOURNEY GENERATION FUNCTION
+# 5. AI JOURNEY GENERATION FUNCTION
 # ==========================================
 
 def generate_journey(
@@ -387,7 +588,7 @@ def generate_journey(
 
 
 # ==========================================
-# 5. DISPLAY GENERATED RESULT
+# 6. DISPLAY GENERATED RESULT
 # ==========================================
 
 if "journey_result" in st.session_state:
@@ -396,21 +597,32 @@ if "journey_result" in st.session_state:
 
     st.markdown("---")
 
-    st.markdown(st.session_state["journey_result"])
+    st.markdown(
+        st.session_state["journey_result"]
+    )
 
     st.markdown("---")
 
+    # Generate PDF
+
+    pdf_file = generate_pdf(
+        st.session_state["journey_result"]
+    )
+
     st.download_button(
-        label="Download Your Travel Plan",
-        data=st.session_state["journey_result"],
-        file_name="my_smart_journey.md",
-        mime="text/markdown",
+        label="Download Travel Plan as PDF",
+        data=pdf_file,
+        file_name="Musafirly_Travel_Plan.pdf",
+        mime="application/pdf",
         use_container_width=True
     )
 
-    if st.button("Plan Another Journey"):
+    if st.button(
+        "Plan Another Journey",
+        use_container_width=True
+    ):
 
-        del st.session_state["journey_result"]
+        st.session_state.pop("journey_result", None)
 
         st.rerun()
 
@@ -418,7 +630,7 @@ if "journey_result" in st.session_state:
 
 
 # ==========================================
-# 6. HERO SECTION
+# 7. HERO SECTION
 # ==========================================
 
 st.html("""
@@ -438,7 +650,7 @@ st.html("""
 
 
 # ==========================================
-# 7. JOURNEY PLANNING FORM
+# 8. JOURNEY PLANNING FORM
 # ==========================================
 
 st.html("""
@@ -556,7 +768,7 @@ with st.container(border=True):
 
 
 # ==========================================
-# 8. PROCESS FORM SUBMISSION
+# 9. PROCESS FORM SUBMISSION
 # ==========================================
 
 if submit:
@@ -613,7 +825,7 @@ if submit:
 
 
 # ==========================================
-# 9. POPULAR DESTINATIONS
+# 10. POPULAR DESTINATIONS
 # ==========================================
 
 st.html("""
@@ -667,7 +879,7 @@ for col, item in zip(cols, destinations):
 
 
 # ==========================================
-# 10. AI TRAVEL PLAN PREVIEW
+# 11. AI TRAVEL PLAN PREVIEW
 # ==========================================
 
 st.html("""
@@ -709,7 +921,7 @@ with col2:
 
 
 # ==========================================
-# 11. FEATURES SECTION
+# 12. FEATURES SECTION
 # ==========================================
 
 st.html("""
@@ -757,7 +969,7 @@ for col, feature in zip(feature_cols, features):
 
 
 # ==========================================
-# 12. FOOTER
+# 13. FOOTER
 # ==========================================
 
 st.html("""
@@ -768,7 +980,7 @@ st.html("""
     AI Smart Journey Assistant
 
     <p>
-        Plan smarter. Explore more. Travel better.
+        Discover More. Travel Better.
     </p>
 
     © 2026 Musafirly. All Rights Reserved.
