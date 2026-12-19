@@ -1,1365 +1,486 @@
+# Project: AI Smart Journey Assistant
+## Advanced Multi-Agent Generative AI Travel Planning System
 
-import os
-import json
-import re
-import streamlit as st
-import pandas as pd
-
-from groq import Groq
-from dotenv import load_dotenv
-from datetime import date, timedelta
-
-load_dotenv()
-
-# =====================================================
-# 1. CONFIGURATION
-# =====================================================
-
-st.set_page_config(
-    page_title="Musafirly | AI Smart Journey Assistant",
-    page_icon="🧭",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
-
-GROQ_MODEL = "openai/gpt-oss-20b"
-
-FOREST = "#173F35"
-GREEN = "#2F7656"
-CREAM = "#F7F8F4"
-TEXT = "#25372D"
-
-BACKGROUND_IMAGE = (
-    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e"
-    "?auto=format&fit=crop&w=2400&q=90"
-)
-
-FORM_IMAGE = (
-    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e"
-    "?auto=format&fit=crop&w=1800&q=85"
-)
-
-api_key = os.getenv("GROQ_API_KEY")
-
-if not api_key:
-    try:
-        api_key = st.secrets["GROQ_API_KEY"]
-    except (KeyError, FileNotFoundError):
-        api_key = None
-
-
-# =====================================================
-# 2. CUSTOM CSS
-# =====================================================
-
-st.markdown("""
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
-
-:root {
-    --forest: #173F35;
-    --green: #2F7656;
-    --cream: #F7F8F4;
-    --text: #25372D;
-}
-
-/* GLOBAL */
-
-html, body, .stApp {
-    font-family: 'DM Sans', sans-serif;
-}
-
-.stApp {
-    background:
-        linear-gradient(rgba(10,25,20,.38), rgba(10,25,20,.38)),
-        url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90")
-        center center / cover fixed !important;
-}
-
-[data-testid="stAppViewContainer"],
-[data-testid="stMain"],
-[data-testid="stMainBlockContainer"] {
-    background: transparent !important;
-}
-
-.block-container {
-    max-width: 1250px;
-    padding-top: 1rem;
-    padding-bottom: 4rem;
-}
-
-#MainMenu, footer {
-    visibility: hidden;
-}
-
-header[data-testid="stHeader"] {
-    background: transparent !important;
-}
-
-/* NAVBAR */
-
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 3px 22px;
-    margin-bottom: 30px;
-    border-bottom: 1px solid rgba(255,255,255,.3);
-}
-
-.brand {
-    color: white;
-    font-size: 25px;
-    font-weight: 800;
-    letter-spacing: 3px;
-    text-shadow: 0 2px 8px #0008;
-}
-
-.nav-right {
-    color: white;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-shadow: 0 2px 8px #0008;
-}
-
-/* HERO */
-
-.hero {
-    width: 100%;
-    min-height: 300px;
-    border-radius: 20px;
-    margin-bottom: 40px;
-
-    background:
-        linear-gradient(
-            90deg,
-            rgba(10,30,22,.55),
-            rgba(10,30,22,.08)
-        ),
-        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90");
-
-    background-size: cover;
-    background-position: center;
-
-    box-shadow: 0 18px 45px #0005;
-
-    display: flex;
-    align-items: end;
-    padding: 30px;
-}
-
-.hero-content h1 {
-    color: white;
-    font-family: 'Playfair Display', serif;
-    font-size: 40px;
-    margin-bottom: 5px;
-    text-shadow: 0 2px 8px #0009;
-}
-
-/* SECTION HEADINGS */
-
-.section-title {
-    color: white;
-    font-family: 'Playfair Display', serif;
-    font-size: 32px;
-    text-shadow: 0 2px 8px #0008;
-    margin-bottom: 5px;
-}
-
-.section-description {
-    color: white;
-    font-size: 14px;
-    margin-bottom: 22px;
-    text-shadow: 0 2px 8px #0008;
-}
-
-.subheading {
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-    margin: 8px 0 18px;
-}
-
-/* INPUT FORM */
-
-[data-testid="stForm"] {
-    background:
-        linear-gradient(
-            rgba(8,30,22,.93),
-            rgba(8,30,22,.93)
-        ),
-        url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=85")
-        center / cover !important;
-
-    border: 1px solid rgba(255,255,255,.25) !important;
-    border-radius: 18px !important;
-    padding: 27px !important;
-    box-shadow: 0 15px 40px #0004;
-}
-
-.stTextInput label,
-.stTextArea label,
-.stNumberInput label,
-.stDateInput label,
-.stSelectbox label,
-.stMultiSelect label,
-.stSlider label {
-    color: white !important;
-    font-weight: 600 !important;
-    font-size: 13px !important;
-}
-
-.stTextInput input,
-.stNumberInput input,
-.stDateInput input,
-.stTextArea textarea,
-div[data-baseweb="select"] > div {
-    background: #FFFFFF !important;
-    color: #25372D !important;
-    border-radius: 9px !important;
-    border: 1px solid #CBD8CE !important;
-}
-
-.stMultiSelect [data-baseweb="tag"] {
-    background: #DCEBDD !important;
-}
-
-.stMultiSelect [data-baseweb="tag"] span {
-    color: #173F35 !important;
-}
-
-.stTextInput input:focus,
-.stTextArea textarea:focus,
-.stNumberInput input:focus {
-    border-color: #75A78A !important;
-    box-shadow: 0 0 0 1px #75A78A !important;
-}
-
-[data-testid="stForm"] hr {
-    border-color: rgba(255,255,255,.22) !important;
-    margin: 25px 0;
-}
-
-/* BUTTONS */
-
-.stButton > button,
-.stFormSubmitButton > button {
-    background: #2F7656 !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 10px !important;
-    min-height: 46px;
-    font-weight: 700 !important;
-    transition: .3s ease;
-}
-
-.stButton > button:hover,
-.stFormSubmitButton > button:hover {
-    background: #245C43 !important;
-    transform: translateY(-2px);
-}
-
-/* =====================================================
-   3. OUTPUT CONTAINERS
-   SAME DARK FOREST GREEN AS INPUT FORM
-===================================================== */
-
-[data-testid="stVerticalBlockBorderWrapper"] {
-    background:
-        linear-gradient(
-            rgba(8,30,22,.93),
-            rgba(8,30,22,.93)
-        ),
-        url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=85")
-        center / cover !important;
-
-    background-color: #102E23 !important;
-
-    border: 1px solid rgba(255,255,255,.25) !important;
-    border-radius: 18px !important;
-    padding: 27px !important;
-
-    box-shadow: 0 15px 40px #0004 !important;
-
-    backdrop-filter: none !important;
-}
-
-/* OUTPUT HEADINGS */
-
-[data-testid="stVerticalBlockBorderWrapper"] h1,
-[data-testid="stVerticalBlockBorderWrapper"] h2,
-[data-testid="stVerticalBlockBorderWrapper"] h3,
-[data-testid="stVerticalBlockBorderWrapper"] h4 {
-    color: #FFFFFF !important;
-    font-family: 'Playfair Display', serif !important;
-    font-weight: 700 !important;
-}
-
-/* OUTPUT TEXT */
-
-[data-testid="stVerticalBlockBorderWrapper"] p,
-[data-testid="stVerticalBlockBorderWrapper"] li,
-[data-testid="stVerticalBlockBorderWrapper"] span,
-[data-testid="stVerticalBlockBorderWrapper"] label {
-    color: #F1F5EF !important;
-    line-height: 1.8 !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] strong {
-    color: #FFFFFF !important;
-}
-
-/* CAPTIONS */
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCaptionContainer"],
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCaptionContainer"] p {
-    color: #C5D5CA !important;
-}
-
-/* DIVIDERS */
-
-[data-testid="stVerticalBlockBorderWrapper"] hr {
-    border-color: rgba(255,255,255,.22) !important;
-}
-
-/* METRIC CARDS */
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetric"] {
-    background: #E5EEE5 !important;
-    border: 1px solid #CFDCCF !important;
-    border-radius: 12px !important;
-    padding: 16px !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetricLabel"],
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetricLabel"] p {
-    color: #52685A !important;
-    font-weight: 600 !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetricValue"] {
-    color: #173F35 !important;
-    font-weight: 700 !important;
-}
-
-/* TABLES */
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stDataFrame"],
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stTable"] {
-    background: #FFFFFF !important;
-    border: 1px solid #D5DED3 !important;
-    border-radius: 10px !important;
-    overflow: hidden !important;
-}
-
-/* EXPANDERS */
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stExpander"] {
-    background: #F7F8F4 !important;
-    border: 1px solid #D5DED3 !important;
-    border-radius: 10px !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stExpander"] summary,
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stExpander"] summary p {
-    color: #173F35 !important;
-    font-weight: 700 !important;
-}
-
-/* CHECKBOXES */
-
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCheckbox"] label,
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCheckbox"] p {
-    color: #FFFFFF !important;
-}
-
-/* DOWNLOAD BUTTONS */
-
-[data-testid="stVerticalBlockBorderWrapper"] .stDownloadButton button {
-    background: #2F7656 !important;
-    color: #FFFFFF !important;
-    border: none !important;
-    border-radius: 9px !important;
-    min-height: 46px;
-    font-weight: 700 !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] .stDownloadButton button:hover {
-    background: #245C43 !important;
-}
-
-/* RESULT SECTION HEADINGS */
-
-.result-heading {
-    color: white;
-    font-family: 'Playfair Display', serif;
-    font-size: 31px;
-    font-weight: 700;
-    text-shadow: 0 2px 8px #0009;
-    margin-top: 38px;
-    margin-bottom: 5px;
-}
-
-.result-subtitle {
-    color: #F1F5EF;
-    font-size: 13px;
-    text-shadow: 0 2px 8px #0009;
-    margin-bottom: 18px;
-}
-
-/* RESPONSIVE */
-
-@media(max-width:700px) {
-
-    .hero {
-        min-height: 230px;
-        padding: 18px;
-    }
-
-    .hero-content h1 {
-        font-size: 27px;
-    }
-
-    .brand {
-        font-size: 17px;
-    }
-
-    .nav-right {
-        font-size: 8px;
-    }
-
-    [data-testid="stForm"] {
-        padding: 15px !important;
-    }
-
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        padding: 13px !important;
-    }
-
-    .section-title,
-    .result-heading {
-        font-size: 25px;
-    }
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
-# =====================================================
-# 4. NAVIGATION AND HERO
-# =====================================================
-
-st.markdown("""
-<div class="navbar">
-    <div class="brand">MUSAFIRLY</div>
-    <div class="nav-right">EXPLORE · PLAN · DISCOVER</div>
-</div>
-
-<div class="hero">
-    <div class="hero-content">
-        <h1>Discover Your Next Journey</h1>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-
-# =====================================================
-# 5. TRAVEL FORM
-# =====================================================
-
-st.markdown("""
-<div class="section-title">Plan Your Journey</div>
-
-<div class="section-description">
-Create a personalized travel experience based on your
-destination, budget, interests and available time.
-</div>
-""", unsafe_allow_html=True)
-
-
-with st.form("journey_form"):
-
-    st.markdown(
-        '<div class="subheading">01. Destination details</div>',
-        unsafe_allow_html=True
-    )
-
-    c1, c2 = st.columns(2)
-
-    with c1:
-
-        origin = st.text_input(
-            "Starting location",
-            placeholder="Faisalabad, Pakistan"
-        )
-
-        destination = st.text_input(
-            "Destination",
-            placeholder="Hunza, Pakistan"
-        )
-
-    with c2:
-
-        start_date = st.date_input(
-            "Travel start date",
-            value=date.today(),
-            min_value=date.today()
-        )
-
-        duration = st.slider(
-            "Trip duration",
-            1, 30, 5,
-            format="%d days"
-        )
-
-    st.divider()
-
-    st.markdown(
-        '<div class="subheading">02. Budget and travelers</div>',
-        unsafe_allow_html=True
-    )
-
-    c3, c4, c5 = st.columns(3)
-
-    with c3:
-
-        budget = st.number_input(
-            "Total budget",
-            min_value=1,
-            value=50000,
-            step=5000
-        )
-
-    with c4:
-
-        currency = st.selectbox(
-            "Currency",
-            ["PKR", "USD", "EUR", "GBP", "AED"]
-        )
-
-    with c5:
-
-        travelers = st.number_input(
-            "Number of travelers",
-            1, 20, 2
-        )
-
-    st.divider()
-
-    st.markdown(
-        '<div class="subheading">03. Travel preferences</div>',
-        unsafe_allow_html=True
-    )
-
-    c6, c7 = st.columns(2)
-
-    with c6:
-
-        travel_style = st.selectbox(
-            "Travel style",
-            [
-                "Budget Friendly",
-                "Adventure",
-                "Luxury",
-                "Family Friendly",
-                "Relaxing",
-                "Cultural Exploration"
-            ]
-        )
-
-    with c7:
-
-        interests = st.multiselect(
-            "Your interests",
-            [
-                "Nature",
-                "Mountains",
-                "Historical Places",
-                "Food",
-                "Shopping",
-                "Beaches",
-                "Adventure",
-                "Photography",
-                "Museums",
-                "Local Culture"
-            ],
-            default=["Nature", "Photography"]
-        )
-
-    additional_notes = st.text_area(
-        "Additional preferences",
-        placeholder="Any special requirements or experiences?",
-        height=100
-    )
-
-    submit = st.form_submit_button(
-        "Generate My Travel Itinerary",
-        use_container_width=True
-    )
-
-
-# =====================================================
-# 6. AI JOURNEY GENERATION
-# =====================================================
-
-def generate_journey(details):
-
-    client = Groq(api_key=api_key)
-
-    end_date = details["start_date"] + timedelta(
-        days=details["duration"] - 1
-    )
-
-    prompt = f"""
-You are an expert professional travel planner.
-
-Create a complete personalized travel plan using these details:
-
-Origin: {details["origin"]}
-Destination: {details["destination"]}
-Start date: {details["start_date"]}
-End date: {end_date}
-Duration: {details["duration"]} days
-Total budget: {details["budget"]} {details["currency"]}
-Travelers: {details["travelers"]}
-Travel style: {details["travel_style"]}
-Interests: {details["interests"]}
-Additional preferences: {details["additional_notes"]}
-
-Return ONLY valid JSON.
-
-Use this exact JSON structure:
-
-{{
-  "overview": {{
-    "title": "Journey title",
-    "description": "Personalized journey overview",
-    "best_time": "Suggested visiting season",
-    "trip_highlights": ["Highlight 1", "Highlight 2"],
-    "travel_distance": "Estimated distance or unknown",
-    "transport_summary": "Transport recommendation"
-  }},
-
-  "daily_itinerary": [
-    {{
-      "day": 1,
-      "date": "Travel date",
-      "title": "Day title",
-      "activities": [
-        {{
-          "time": "09:00 AM",
-          "place": "Place name",
-          "activity": "Activity description",
-          "duration": "2 hours",
-          "estimated_cost": 1000
-        }}
-      ],
-      "food_recommendations": ["Food suggestion"],
-      "daily_tip": "Useful daily tip",
-      "daily_estimated_cost": 5000
-    }}
-  ],
-
-  "budget": {{
-    "transportation": 10000,
-    "accommodation": 12000,
-    "food": 8000,
-    "activities": 5000,
-    "miscellaneous": 2000,
-    "estimated_total": 37000,
-    "remaining_budget": 13000,
-    "budget_status": "Within budget",
-    "budget_explanation": "Explain the calculation"
-  }},
-
-  "recommendations": {{
-    "transportation": ["Recommendation"],
-    "accommodation": ["Recommendation"],
-    "local_tips": ["Tip"],
-    "safety": ["Safety advice"]
-  }},
-
-  "packing_checklist": [
-    "Travel document",
-    "Suitable clothing"
-  ],
-
-  "money_saving_tips": [
-    "Money saving suggestion"
-  ]
-}}
-
-IMPORTANT RULES:
-
-1. Create exactly {details["duration"]} daily itinerary entries.
-2. Make the itinerary relevant to {details["destination"]}.
-3. Use the user's budget and travel style.
-4. Include realistic activity durations and logical schedules.
-5. All costs must be numeric in {details["currency"]}.
-6. Budget categories must add up to estimated_total.
-7. remaining_budget must equal budget minus estimated_total.
-8. If budget is insufficient, clearly explain it.
-9. Never invent live hotel prices, booking availability or weather.
-10. Clearly treat costs as estimates.
-11. Avoid repeating the same activities.
-12. Use practical and specific travel recommendations.
-13. Do not use emojis.
-14. Use concise, professional language.
-15. Do not use markdown or text outside JSON.
-16. If exact travel information is unknown, explicitly say it is an estimate.
-17. Do not invent exact distances when unknown.
-18. Make daily schedules practical and geographically logical.
-19. Consider the number of travelers when estimating expenses.
-20. Do not claim that a reservation or booking has been made.
-"""
-
-    response = client.chat.completions.create(
-        model=GROQ_MODEL,
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You are a professional AI travel planner. "
-                    "Return accurate, structured JSON only. "
-                    "Never fabricate live prices or availability."
-                )
-            },
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        response_format={"type": "json_object"},
-        max_tokens=6000,
-        temperature=0.4
-    )
-
-    content = response.choices[0].message.content
-
-    content = re.sub(
-        r"^```(?:json)?\s*|\s*```$",
-        "",
-        content.strip(),
-        flags=re.IGNORECASE
-    )
-
-    return json.loads(content)
-
-
-# =====================================================
-# 7. DISPLAY HELPERS
-# =====================================================
-
-def money(value, currency):
-
-    try:
-        return f"{float(value):,.0f} {currency}"
-
-    except (ValueError, TypeError):
-        return "Not available"
-
-
-def display_list(items):
-
-    if not isinstance(items, list) or not items:
-
-        st.write("No information available.")
-        return
-
-    for index, item in enumerate(items, 1):
-
-        st.markdown(f"{index}. {item}")
-
-
-def section_heading(title, description=None):
-
-    st.markdown(
-        f'<div class="result-heading">{title}</div>',
-        unsafe_allow_html=True
-    )
-
-    if description:
-
-        st.markdown(
-            f'<div class="result-subtitle">{description}</div>',
-            unsafe_allow_html=True
-        )
-
-
-# =====================================================
-# 8. RESULT DISPLAY
-# =====================================================
-
-def show_results(data, details):
-
-    currency = details["currency"]
-
-    # JOURNEY OVERVIEW
-
-    section_heading(
-        "Your Journey Overview",
-        "A complete snapshot of your personalized travel experience."
-    )
-
-    overview = data.get("overview", {})
-
-    with st.container(border=True):
-
-        st.markdown(
-            f"## {overview.get('title', 'Your Journey')}"
-        )
-
-        st.write(
-            overview.get("description", "")
-        )
-
-        st.divider()
-
-        a, b, c = st.columns(3)
-
-        a.metric(
-            "Travelers",
-            details["travelers"]
-        )
-
-        b.metric(
-            "Duration",
-            f"{details['duration']} days"
-        )
-
-        c.metric(
-            "Travel style",
-            details["travel_style"]
-        )
-
-        st.divider()
-
-        a, b = st.columns(2)
-
-        with a:
-
-            st.markdown("**Best time to visit**")
-
-            st.write(
-                overview.get("best_time", "Not specified")
-            )
-
-        with b:
-
-            st.markdown("**Travel distance**")
-
-            st.write(
-                overview.get("travel_distance", "Not specified")
-            )
-
-        st.markdown("**Transport overview**")
-
-        st.write(
-            overview.get("transport_summary", "")
-        )
-
-        st.markdown("**Journey highlights**")
-
-        display_list(
-            overview.get("trip_highlights", [])
-        )
-
-    # DAILY ITINERARY
-
-    section_heading(
-        "Day by Day Itinerary",
-        "Your daily activities, timings, destinations and estimated expenses."
-    )
-
-    daily = data.get("daily_itinerary", [])
-
-    if not daily:
-
-        st.warning(
-            "The AI did not return a daily itinerary."
-        )
-
-    else:
-
-        for day in daily:
-
-            with st.container(border=True):
-
-                st.markdown(
-                    f"### Day {day.get('day', '')}: "
-                    f"{day.get('title', '')}"
-                )
-
-                st.caption(
-                    day.get("date", "")
-                )
-
-                activities = day.get("activities", [])
-
-                if activities:
-
-                    df = pd.DataFrame([
-
-                        {
-                            "Time": item.get("time", ""),
-
-                            "Destination": item.get("place", ""),
-
-                            "Activity": item.get("activity", ""),
-
-                            "Duration": item.get("duration", ""),
-
-                            "Estimated Cost": money(
-                                item.get("estimated_cost", 0),
-                                currency
-                            )
-                        }
-
-                        for item in activities
-
-                    ])
-
-                    st.dataframe(
-                        df,
-                        use_container_width=True,
-                        hide_index=True
-                    )
-
-                else:
-
-                    st.info(
-                        "No activities available for this day."
-                    )
-
-                col1, col2 = st.columns(2)
-
-                with col1:
-
-                    st.markdown("**Food recommendations**")
-
-                    display_list(
-                        day.get("food_recommendations", [])
-                    )
-
-                with col2:
-
-                    st.markdown("**Daily travel tip**")
-
-                    st.write(
-                        day.get("daily_tip", "")
-                    )
-
-                    st.metric(
-                        "Estimated daily expense",
-                        money(
-                            day.get("daily_estimated_cost", 0),
-                            currency
-                        )
-                    )
-
-    # BUDGET DASHBOARD
-
-    section_heading(
-        "Budget Dashboard",
-        "Understand where your travel budget will be spent."
-    )
-
-    budget_data = data.get("budget", {})
-
-    budget_items = [
-        ("Transportation", "transportation"),
-        ("Accommodation", "accommodation"),
-        ("Food", "food"),
-        ("Activities", "activities"),
-        ("Miscellaneous", "miscellaneous")
-    ]
-
-    with st.container(border=True):
-
-        st.markdown("### Estimated expense breakdown")
-
-        budget_rows = [
-
-            {
-                "Expense category": label,
-
-                "Estimated cost": money(
-                    budget_data.get(key, 0),
-                    currency
-                )
-            }
-
-            for label, key in budget_items
-
-        ]
-
-        st.dataframe(
-            pd.DataFrame(budget_rows),
-            use_container_width=True,
-            hide_index=True
-        )
-
-        st.divider()
-
-        c1, c2, c3 = st.columns(3)
-
-        c1.metric(
-            "Your budget",
-            money(details["budget"], currency)
-        )
-
-        c2.metric(
-            "Estimated expenses",
-            money(
-                budget_data.get("estimated_total", 0),
-                currency
-            )
-        )
-
-        c3.metric(
-            "Remaining budget",
-            money(
-                budget_data.get("remaining_budget", 0),
-                currency
-            )
-        )
-
-        st.markdown("**Budget status**")
-
-        status = budget_data.get(
-            "budget_status",
-            "Not specified"
-        )
-
-        if "within" in status.lower():
-
-            st.success(status)
-
-        elif (
-            "exceed" in status.lower()
-            or "insufficient" in status.lower()
-        ):
-
-            st.warning(status)
-
-        else:
-
-            st.info(status)
-
-        st.write(
-            budget_data.get("budget_explanation", "")
-        )
-
-    # TRAVEL RECOMMENDATIONS
-
-    section_heading(
-        "Travel Recommendations",
-        "Useful information to make your journey smoother."
-    )
-
-    recommendations = data.get(
-        "recommendations",
-        {}
-    )
-
-    with st.container(border=True):
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-
-            st.markdown("### Transportation")
-
-            display_list(
-                recommendations.get("transportation", [])
-            )
-
-            st.markdown("### Accommodation")
-
-            display_list(
-                recommendations.get("accommodation", [])
-            )
-
-        with col2:
-
-            st.markdown("### Local travel tips")
-
-            display_list(
-                recommendations.get("local_tips", [])
-            )
+Act as a senior Python developer, AI engineer, multi-agent system architect, and Streamlit developer.
 
-            st.markdown("### Safety advice")
+Build a complete, functional, beginner-friendly but professionally structured AI-powered travel planning application named **AI Smart Journey Assistant**.
 
-            display_list(
-                recommendations.get("safety", [])
-            )
+The application must use Python, Streamlit, Groq API, and a multi-agent architecture. It should help users plan realistic, personalized, budget-conscious trips through multiple specialized AI agents working together.
 
-    # PACKING CHECKLIST
+Do not create only a UI prototype. Build a working application with functional backend logic, API integration, input validation, error handling, and a professional interface.
 
-    section_heading(
-        "Packing Checklist",
-        "Everything you should consider taking on your trip."
-    )
+---
 
-    with st.container(border=True):
+## 1. Technology Stack
 
-        checklist = data.get(
-            "packing_checklist",
-            []
-        )
+Use:
 
-        if checklist:
+- Python
+- Streamlit for the frontend
+- Groq API for LLM access
+- A Groq-supported free model, configurable through environment variables
+- python-dotenv for local environment variables
+- Requests for external API integrations
+- Pydantic for data validation where useful
+- JSON for structured agent outputs
+- Optional PDF generation using ReportLab
 
-            for index, item in enumerate(checklist):
+Use free or free-tier services wherever possible.
 
-                st.checkbox(
-                    str(item),
-                    key=f"packing_{index}"
-                )
+Do not hardcode API keys, passwords, or secrets.
 
-        else:
+---
 
-            st.write(
-                "No packing recommendations available."
-            )
+## 2. User Input and Personalization
 
-    # MONEY SAVING TIPS
+Create an attractive trip-planning form that collects:
 
-    section_heading(
-        "Smart Money Saving Tips",
-        "Make the most of your available travel budget."
-    )
+- Starting location
+- Destination
+- Travel start date
+- Travel end date or trip duration
+- Number of travelers
+- Total budget
+- Currency
+- Travel style: budget, standard, luxury, adventure, family, cultural, or relaxing
+- Preferred transportation
+- Accommodation preference
+- Interests and activities
+- Dietary or accessibility preferences
+- Additional requirements
 
-    with st.container(border=True):
+Validate all inputs before starting the planning process.
 
-        display_list(
-            data.get("money_saving_tips", [])
-        )
+Allow users to edit their preferences and regenerate their travel plan.
 
-    # DOWNLOAD TRAVEL PLAN
+---
 
-    section_heading(
-        "Download Your Travel Plan",
-        "Save your personalized itinerary for future reference."
-    )
+## 3. Multi-Agent AI Architecture
 
-    download_data = {
+Create six specialized AI agents and one Lead Orchestrator Agent.
 
-        "journey_overview": overview,
+Each agent must have its own Python module, system prompt, responsibilities, and structured output.
 
-        "daily_itinerary": daily,
+### Agent 1: Travel Planning Agent
 
-        "budget": budget_data,
+Responsibilities:
+- Understand the user's travel requirements.
+- Generate a personalized travel itinerary.
+- Organize the trip day by day.
+- Suggest activities, attractions, and experiences.
+- Consider the user's interests, trip duration, and travel style.
+- Provide a logical sequence of activities.
 
-        "recommendations": recommendations,
+Output:
+- Trip overview
+- Day-wise itinerary
+- Suggested activities
+- Estimated time allocation
+- Planning assumptions
 
-        "packing_checklist": data.get(
-            "packing_checklist", []
-        ),
+### Agent 2: Smart Budget Validator Agent
 
-        "money_saving_tips": data.get(
-            "money_saving_tips", []
-        )
-    }
+Responsibilities:
+- Analyze the user's total travel budget.
+- Estimate costs for transportation, accommodation, food, activities, and miscellaneous expenses.
+- Identify potential overspending.
+- Compare estimated expenses with the available budget.
+- Suggest practical budget adjustments.
+- Recommend where users can save money.
 
-    with st.container(border=True):
+Use Python calculations for arithmetic wherever possible. Do not rely entirely on an LLM for mathematical calculations.
 
-        st.markdown("### Your travel documents")
+Output:
+- Estimated expense breakdown
+- Total estimated cost
+- Remaining budget or budget deficit
+- Budget status
+- Cost-saving suggestions
 
-        st.download_button(
-            "Download Complete Travel Plan (JSON)",
+Clearly label all costs as estimates unless verified through a live data source.
 
-            data=json.dumps(
-                download_data,
-                indent=4,
-                ensure_ascii=False
-            ),
+### Agent 3: Travel Research Agent
 
-            file_name="musafirly_travel_plan.json",
+Responsibilities:
+- Research the selected destination.
+- Provide general information about attractions, culture, local transportation, and travel preparation.
+- Identify useful destination-specific considerations.
+- Use verified external sources when live research integrations are enabled.
 
-            mime="application/json",
+Do not invent sources, citations, current prices, opening hours, or travel restrictions.
 
-            use_container_width=True
-        )
+When live research is unavailable, clearly identify the information as general AI-generated guidance that needs verification.
 
-        markdown_text = f"""
-# {overview.get('title', 'My Travel Plan')}
+Output:
+- Destination overview
+- Attractions and experiences
+- Cultural considerations
+- Practical travel information
+- Source references when available
 
-## Journey Overview
+### Agent 4: Alternative Destination Agent
 
-{overview.get('description', '')}
+Responsibilities:
+- Suggest alternative destinations based on the user's interests and budget.
+- Identify alternative experiences within the selected destination.
+- Suggest different trip styles and lower-cost itinerary variations.
+- Explain the advantages and disadvantages of each alternative.
 
-## Daily Itinerary
+Never claim that an alternative is cheaper without supporting price information.
 
-"""
+Output:
+- Alternative destinations
+- Alternative activities
+- Reasons for recommendations
+- Potential advantages and disadvantages
 
-        for day in daily:
+### Agent 5: Itinerary Optimization Agent
 
-            markdown_text += (
-                f"\n### Day {day.get('day')}: "
-                f"{day.get('title')}\n"
-            )
+Responsibilities:
+- Review the itinerary generated by the Travel Planning Agent.
+- Identify unnecessary travel between activities.
+- Improve the order of activities.
+- Avoid overcrowded schedules.
+- Balance activities, breaks, and free time.
+- Group nearby attractions when reliable location information is available.
 
-            markdown_text += (
-                f"\nDate: {day.get('date', '')}\n"
-            )
+Do not invent distances, routes, or travel times.
 
-            for activity in day.get("activities", []):
+Output:
+- Optimized itinerary
+- Improvements made
+- Scheduling recommendations
+- Potential planning issues
+
+### Agent 6: Travel Safety and Preparation Agent
 
-                markdown_text += (
+Responsibilities:
+- Generate a destination-specific travel preparation checklist.
+- Suggest general travel precautions.
+- Highlight common practical considerations.
+- Provide reminders about documents, accommodation confirmation, local rules, and emergency preparation.
+- Identify information that the traveler should verify through official sources.
 
-                    f"\n**{activity.get('time')} | "
-                    f"{activity.get('place')}**\n\n"
+Do not make unsupported claims about current security threats, weather, road conditions, or emergencies.
 
-                    f"{activity.get('activity')}\n\n"
+Output:
+- Preparation checklist
+- General safety recommendations
+- Important reminders
+- Information requiring official verification
 
-                    f"Duration: {activity.get('duration')}\n\n"
+---
 
-                    f"Estimated Cost: "
-                    f"{money(activity.get('estimated_cost'), currency)}\n"
-                )
+## 4. Lead Orchestrator Agent
 
-        markdown_text += "\n## Budget Breakdown\n"
+Create a central Lead Orchestrator Agent.
 
-        for label, key in budget_items:
+It must:
 
-            markdown_text += (
-                f"\n{label}: "
-                f"{money(budget_data.get(key, 0), currency)}"
-            )
+1. Receive the user's complete travel requirements.
+2. Coordinate the six specialized agents.
+3. Pass relevant outputs between agents.
+4. Collect all agent reports.
+5. Detect conflicting recommendations.
+6. Request revisions when necessary.
+7. Combine the reports into one consistent travel plan.
+8. Ensure the final plan respects the user's preferences and budget.
+9. Return a structured final response.
 
-        markdown_text += (
-            f"\n\nEstimated Total: "
-            f"{money(budget_data.get('estimated_total', 0), currency)}"
-        )
+The orchestrator must not blindly accept every agent response. It should check for contradictions, missing information, and unrealistic recommendations.
 
-        markdown_text += (
-            f"\n\nRemaining Budget: "
-            f"{money(budget_data.get('remaining_budget', 0), currency)}"
-        )
+Use clear Python functions and a modular design.
 
-        st.download_button(
-            "Download Readable Itinerary (Markdown)",
+One Groq model can power all seven roles using different system prompts. Do not require seven separate AI models.
 
-            data=markdown_text,
+---
 
-            file_name="musafirly_itinerary.md",
+## 5. Real-World Data Integrations
 
-            mime="text/markdown",
+Design the application so that real-world information can be integrated.
 
-            use_container_width=True
-        )
+Implement these integrations when free API access is available:
 
+### Weather Integration
+- Use Open-Meteo or another suitable free weather API.
+- Display forecasts when forecast data is available for the requested dates.
+- Clearly indicate when forecast data is unavailable.
+- Never generate fake weather forecasts.
 
-# =====================================================
-# 9. GENERATE ITINERARY
-# =====================================================
+### Maps and Location Integration
+- Use OpenStreetMap-based services or another suitable free mapping service.
+- Support location lookup and geographic information.
+- Display relevant locations on a map where coordinates are available.
+- Avoid inventing coordinates or distances.
 
-if "journey_result" not in st.session_state:
+### Travel Research
+- Add a source-backed research integration when a suitable API is available.
+- Display source links alongside information obtained from external sources.
+- Keep AI-generated suggestions separate from verified information.
 
-    st.session_state.journey_result = None
+### Cost Information
+- Allow manually entered cost estimates.
+- Support future integrations for transportation and accommodation prices.
+- Never present estimated AI-generated costs as confirmed booking prices.
 
-if "journey_details" not in st.session_state:
+Do not make the entire application dependent on optional external APIs. The core planning features must still work when optional integrations are unavailable.
 
-    st.session_state.journey_details = None
+---
 
+## 6. Interactive Application Features
+
+Add the following features:
+
+1. Personalized trip generation.
+2. Multi-agent planning.
+3. Day-wise itinerary.
+4. Budget breakdown.
+5. Budget validation.
+6. Alternative destination suggestions.
+7. Itinerary optimization.
+8. Destination research.
+9. Weather information when available.
+10. Map visualization when location data is available.
+11. Travel preparation checklist.
+12. Regenerate itinerary.
+13. Modify trip preferences.
+14. Chat with the Travel Assistant.
+15. Save generated trip plans locally.
+16. Download trip plans as PDF.
+17. Download trip plans as JSON.
+18. Display each agent's report separately.
+19. Display the final combined travel plan.
+20. Show API and integration status without exposing secret values.
+
+Add a professional dashboard with clearly organized sections or tabs.
+
+Suggested tabs:
+
+- Trip Planner
+- My Itinerary
+- Budget Analysis
+- Destination Research
+- Alternative Destinations
+- Map and Weather
+- Travel Checklist
+- AI Travel Chat
+
+---
+
+## 7. User Interface Design
+
+Create a professional, modern, responsive Streamlit interface.
+
+Design preferences:
+
+- Professional travel dashboard.
+- Clean layout.
+- Attractive travel-themed colors.
+- Clear headings and sections.
+- Organized cards and metrics.
+- Easy-to-use input form.
+- Progress indicators during agent execution.
+- Individual agent status indicators.
+- Expandable agent reports.
+- Clear error messages.
+- Mobile-friendly layout where possible.
+
+Do not overcrowd the interface.
+
+---
+
+## 8. Error Handling and Reliability
+
+Implement:
+
+- Missing API key detection.
+- Invalid user input handling.
+- Groq API errors.
+- Rate-limit handling.
+- Network errors.
+- Optional API integration failures.
+- Invalid agent responses.
+- JSON parsing errors.
+- Empty or incomplete agent reports.
+- Graceful fallback behavior.
 
-if submit:
+If one optional agent or integration fails, the application should explain the issue and continue where reasonably possible.
 
-    if not api_key:
+Never expose API keys or sensitive information in logs or on the frontend.
+
+---
+
+## 9. Project Folder Structure
+
+Create a modular project with this structure:
+
+AI_Smart_Journey_Assistant/
+│
+├── app.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+│
+├── config/
+│   ├── __init__.py
+│   └── settings.py
+│
+├── agents/
+│   ├── __init__.py
+│   ├── travel_planning_agent.py
+│   ├── budget_validator_agent.py
+│   ├── travel_research_agent.py
+│   ├── alternative_destination_agent.py
+│   ├── itinerary_optimizer_agent.py
+│   ├── travel_safety_agent.py
+│   └── orchestrator.py
+│
+├── services/
+│   ├── __init__.py
+│   ├── groq_service.py
+│   ├── weather_service.py
+│   ├── maps_service.py
+│   └── research_service.py
+│
+├── utils/
+│   ├── __init__.py
+│   ├── validators.py
+│   ├── budget_calculator.py
+│   ├── pdf_generator.py
+│   ├── json_handler.py
+│   └── storage.py
+│
+└── data/
+    └── .gitkeep
+
+You may add additional files if required, but keep the architecture understandable and modular.
+
+---
+
+## 10. Configuration and Security
+
+Use environment variables for:
 
-        st.error(
-            "GROQ_API_KEY is missing. Configure your API key first."
-        )
+GROQ_API_KEY
+GROQ_MODEL
+OPEN_METEO_ENABLED
+MAPS_ENABLED
+RESEARCH_ENABLED
+
+Optional API integrations must be configurable.
+
+Support both:
+
+- Local development using a `.env` file.
+- Streamlit Community Cloud using Streamlit Secrets.
 
-    elif not origin.strip() or not destination.strip():
-
-        st.warning(
-            "Please enter your starting location and destination."
-        )
-
-    elif not interests:
-
-        st.warning(
-            "Please select at least one interest."
-        )
-
-    elif budget <= 0:
-
-        st.warning(
-            "Please enter a valid budget."
-        )
-
-    else:
-
-        details = {
-
-            "origin": origin.strip(),
-
-            "destination": destination.strip(),
-
-            "start_date": start_date,
-
-            "duration": duration,
-
-            "travelers": travelers,
-
-            "travel_style": travel_style,
-
-            "budget": budget,
-
-            "currency": currency,
-
-            "interests": interests,
-
-            "additional_notes": additional_notes
-        }
-
-        with st.spinner(
-            "Your personalized journey is being prepared..."
-        ):
-
-            try:
-
-                result = generate_journey(details)
-
-                st.session_state.journey_result = result
-
-                st.session_state.journey_details = details
-
-                st.success(
-                    "Your personalized itinerary is ready!"
-                )
-
-            except json.JSONDecodeError:
-
-                st.error(
-                    "The AI returned an invalid structured response. "
-                    "Please try generating your itinerary again."
-                )
-
-            except Exception as error:
-
-                st.error(
-                    f"Unable to generate itinerary: {error}"
-                )
-
-
-# =====================================================
-# 10. SHOW SAVED RESULTS
-# =====================================================
-
-if (
-    st.session_state.journey_result
-    and st.session_state.journey_details
-):
-
-    st.divider()
-
-    show_results(
-        st.session_state.journey_result,
-        st.session_state.journey_details
-    )
+Never include actual API keys in source code.
+
+Include a safe `.env.example` containing placeholders only.
+
+Include a `.gitignore` that excludes:
+
+.env
+.streamlit/secrets.toml
+__pycache__/
+.venv/
+venv/
+*.pyc
+
+---
+
+## 11. Requirements File
+
+Generate a complete requirements.txt containing every third-party Python package required by the project.
+
+Avoid unnecessary dependencies.
+
+---
+
+## 12. README Documentation
+
+Write a complete README.md that explains:
+
+- Project overview.
+- Problem statement.
+- Project objectives.
+- Key features.
+- Multi-agent architecture.
+- Agent responsibilities.
+- Technology stack.
+- Folder structure.
+- Installation instructions.
+- Local setup.
+- Groq API key configuration.
+- How to run the application.
+- Optional API configuration.
+- GitHub upload instructions.
+- Streamlit Cloud deployment.
+- Troubleshooting.
+
+Explain everything in beginner-friendly language.
+
+---
+
+## 13. Testing
+
+Include tests for important functionality:
+
+- User input validation.
+- Budget calculations.
+- Agent output handling.
+- Missing API key behavior.
+- JSON parsing.
+- Graceful failure when optional integrations are unavailable.
+
+Use pytest if appropriate.
+
+Create a tests/ folder with relevant test files.
+
+---
+
+## 14. Important Development Rules
+
+- Generate complete working code, not pseudocode.
+- Do not use fake API responses as if they were real.
+- Do not hardcode API keys.
+- Do not invent live prices, routes, weather, or citations.
+- Keep agents in separate modules.
+- Keep prompts separate from UI code where practical.
+- Use Python for deterministic calculations.
+- Use structured outputs between agents.
+- Make the app usable even if optional APIs are not configured.
+- Ensure imports and file paths work correctly.
+- Ensure requirements.txt includes all required dependencies.
+- Ensure the project can run on Streamlit Community Cloud.
+
+---
+
+## 15. Final Deliverables
+
+Generate the complete project with every required file.
+
+Provide:
+
+1. Complete project folder.
+2. All Python source files.
+3. requirements.txt.
+4. .env.example.
+5. .gitignore.
+6. README.md.
+7. Tests.
+8. A downloadable ZIP containing the complete project.
+
+Before delivering, check that:
+
+- Every imported local module exists.
+- All files are included.
+- The code has no obvious syntax errors.
+- The application starts correctly.
+- The Groq integration is configured correctly.
+- The agents can communicate through the orchestrator.
+- The app handles missing optional APIs.
+- The README setup instructions match the actual code.
+
+Do not stop after generating the folder structure. Implement the complete application.
