@@ -17,7 +17,7 @@ load_dotenv()
 
 st.set_page_config(
     page_title="Musafirly | AI Smart Journey Assistant",
-    page_icon="",
+    page_icon="🧭",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -26,15 +26,17 @@ GROQ_MODEL = "openai/gpt-oss-20b"
 
 FOREST = "#173F35"
 GREEN = "#2F7656"
-SAGE = "#E5EEE5"
-CREAM = "#F7F6EF"
+CREAM = "#F7F8F4"
 TEXT = "#25372D"
-MUTED = "#68786D"
 
 BACKGROUND_IMAGE = (
-    "https://images.unsplash.com/"
-    "photo-1470770841072-f978cf4d019e"
+    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e"
     "?auto=format&fit=crop&w=2400&q=90"
+)
+
+FORM_IMAGE = (
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e"
+    "?auto=format&fit=crop&w=1800&q=85"
 )
 
 api_key = os.getenv("GROQ_API_KEY")
@@ -47,7 +49,7 @@ if not api_key:
 
 
 # =====================================================
-# 2. PROFESSIONAL CUSTOM CSS
+# 2. CUSTOM CSS
 # =====================================================
 
 st.markdown("""
@@ -58,10 +60,8 @@ st.markdown("""
 :root {
     --forest: #173F35;
     --green: #2F7656;
-    --cream: #F7F6EF;
-    --sage: #E5EEE5;
+    --cream: #F7F8F4;
     --text: #25372D;
-    --muted: #68786D;
 }
 
 /* GLOBAL */
@@ -72,10 +72,7 @@ html, body, .stApp {
 
 .stApp {
     background:
-        linear-gradient(
-            rgba(10, 27, 21, 0.48),
-            rgba(10, 27, 21, 0.48)
-        ),
+        linear-gradient(rgba(10,25,20,.38), rgba(10,25,20,.38)),
         url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90")
         center center / cover fixed !important;
 }
@@ -100,7 +97,7 @@ header[data-testid="stHeader"] {
     background: transparent !important;
 }
 
-/* NAVIGATION */
+/* NAVBAR */
 
 .navbar {
     display: flex;
@@ -116,7 +113,7 @@ header[data-testid="stHeader"] {
     font-size: 25px;
     font-weight: 800;
     letter-spacing: 3px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    text-shadow: 0 2px 8px #0008;
 }
 
 .nav-right {
@@ -124,49 +121,41 @@ header[data-testid="stHeader"] {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.5px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    text-shadow: 0 2px 8px #0008;
 }
 
 /* HERO */
 
 .hero {
     width: 100%;
-    min-height: 350px;
+    min-height: 300px;
     border-radius: 20px;
     margin-bottom: 40px;
 
     background:
         linear-gradient(
             90deg,
-            rgba(10,30,22,.72),
-            rgba(10,30,22,.12)
+            rgba(10,30,22,.55),
+            rgba(10,30,22,.08)
         ),
         url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90");
 
     background-size: cover;
     background-position: center;
 
-    box-shadow: 0 18px 45px rgba(0,0,0,.3);
+    box-shadow: 0 18px 45px #0005;
 
     display: flex;
     align-items: end;
-    padding: 35px;
+    padding: 30px;
 }
 
 .hero-content h1 {
     color: white;
     font-family: 'Playfair Display', serif;
-    font-size: 42px;
-    margin-bottom: 8px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
-}
-
-.hero-content p {
-    color: white;
-    font-size: 15px;
-    max-width: 600px;
-    line-height: 1.8;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    font-size: 40px;
+    margin-bottom: 5px;
+    text-shadow: 0 2px 8px #0009;
 }
 
 /* SECTION HEADINGS */
@@ -175,8 +164,7 @@ header[data-testid="stHeader"] {
     color: white;
     font-family: 'Playfair Display', serif;
     font-size: 32px;
-    font-weight: 700;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    text-shadow: 0 2px 8px #0008;
     margin-bottom: 5px;
 }
 
@@ -184,7 +172,7 @@ header[data-testid="stHeader"] {
     color: white;
     font-size: 14px;
     margin-bottom: 22px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    text-shadow: 0 2px 8px #0008;
 }
 
 .subheading {
@@ -199,16 +187,16 @@ header[data-testid="stHeader"] {
 [data-testid="stForm"] {
     background:
         linear-gradient(
-            rgba(13, 39, 29, .94),
-            rgba(13, 39, 29, .94)
+            rgba(8,30,22,.93),
+            rgba(8,30,22,.93)
         ),
         url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=85")
-        center / cover;
+        center / cover !important;
 
-    border: 1px solid rgba(255,255,255,.22) !important;
+    border: 1px solid rgba(255,255,255,.25) !important;
     border-radius: 18px !important;
     padding: 27px !important;
-    box-shadow: 0 15px 40px rgba(0,0,0,.25);
+    box-shadow: 0 15px 40px #0004;
 }
 
 .stTextInput label,
@@ -249,10 +237,8 @@ div[data-baseweb="select"] > div {
     box-shadow: 0 0 0 1px #75A78A !important;
 }
 
-/* FORM DIVIDERS */
-
 [data-testid="stForm"] hr {
-    border-color: rgba(255,255,255,.20) !important;
+    border-color: rgba(255,255,255,.22) !important;
     margin: 25px 0;
 }
 
@@ -275,31 +261,29 @@ div[data-baseweb="select"] > div {
     transform: translateY(-2px);
 }
 
-/* =================================================
-   OUTPUT CONTAINERS - SOLID IVORY BACKGROUND
-================================================= */
-
-/* All bordered result containers */
+/* =====================================================
+   3. OUTPUT CONTAINERS
+   SAME BACKGROUND AS INPUT FORM
+===================================================== */
 
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: #F7F6EF !important;
-    background-color: #2F7656 !important;
+    background:
+        linear-gradient(
+            rgba(8,30,22,.93),
+            rgba(8,30,22,.93)
+        ),
+        url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=85")
+        center / cover !important;
 
-    border: 1px solid #D8DFD2 !important;
+    background-color: #102E23 !important;
+
+    border: 1px solid rgba(255,255,255,.22) !important;
     border-radius: 16px !important;
-
     padding: 20px !important;
 
-    box-shadow: 0 8px 25px rgba(0,0,0,.15) !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,.20) !important;
 
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-/* Solid inner backgrounds */
-
-[data-testid="stVerticalBlockBorderWrapper"] > div {
-    background-color: #2F7656 !important;
 }
 
 /* OUTPUT HEADINGS */
@@ -308,7 +292,7 @@ div[data-baseweb="select"] > div {
 [data-testid="stVerticalBlockBorderWrapper"] h2,
 [data-testid="stVerticalBlockBorderWrapper"] h3,
 [data-testid="stVerticalBlockBorderWrapper"] h4 {
-    color: #173F35 !important;
+    color: #FFFFFF !important;
     font-family: 'Playfair Display', serif !important;
     font-weight: 700 !important;
 }
@@ -319,90 +303,91 @@ div[data-baseweb="select"] > div {
 [data-testid="stVerticalBlockBorderWrapper"] li,
 [data-testid="stVerticalBlockBorderWrapper"] span,
 [data-testid="stVerticalBlockBorderWrapper"] label {
-    color: #25372D !important;
-    line-height: 1.75 !important;
+    color: #F1F5EF !important;
+    line-height: 1.8 !important;
 }
 
-/* OUTPUT CAPTIONS */
+[data-testid="stVerticalBlockBorderWrapper"] strong {
+    color: #FFFFFF !important;
+}
+
+/* CAPTIONS */
 
 [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCaptionContainer"],
 [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCaptionContainer"] p {
-    color: #68786D !important;
+    color: #C5D5CA !important;
 }
 
-/* OUTPUT DIVIDERS */
+/* DIVIDERS */
 
 [data-testid="stVerticalBlockBorderWrapper"] hr {
-    border-color: #D5DED3 !important;
+    border-color: rgba(255,255,255,.22) !important;
 }
 
 /* METRIC CARDS */
 
-[data-testid="stMetric"] {
-    background: #E6EEE5 !important;
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetric"] {
+    background: #E5EEE5 !important;
     border: 1px solid #CFDCCF !important;
     border-radius: 12px !important;
     padding: 16px !important;
 }
 
-[data-testid="stMetricLabel"],
-[data-testid="stMetricLabel"] p {
-    color: #627568 !important;
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetricLabel"],
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetricLabel"] p {
+    color: #52685A !important;
     font-weight: 600 !important;
 }
 
-[data-testid="stMetricValue"] {
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMetricValue"] {
     color: #173F35 !important;
     font-weight: 700 !important;
 }
 
-[data-testid="stMetricDelta"] {
-    color: #2F7656 !important;
-}
+/* TABLES */
 
-/* DATAFRAME */
-
-[data-testid="stDataFrame"] {
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stDataFrame"],
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stTable"] {
     background: #FFFFFF !important;
     border: 1px solid #D5DED3 !important;
     border-radius: 10px !important;
     overflow: hidden !important;
 }
 
-/* EXPANDER */
+/* EXPANDERS */
 
-[data-testid="stExpander"] {
-    background: #FFFFFF !important;
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stExpander"] {
+    background: #F7F8F4 !important;
     border: 1px solid #D5DED3 !important;
     border-radius: 10px !important;
 }
 
-[data-testid="stExpander"] summary,
-[data-testid="stExpander"] summary p {
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stExpander"] summary,
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stExpander"] summary p {
     color: #173F35 !important;
     font-weight: 700 !important;
 }
 
-/* CHECKBOX */
+/* CHECKBOXES */
 
-[data-testid="stCheckbox"] label,
-[data-testid="stCheckbox"] p {
-    color: #25372D !important;
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCheckbox"] label,
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stCheckbox"] p {
+    color: #FFFFFF !important;
 }
 
-/* DOWNLOAD BUTTON */
+/* DOWNLOAD BUTTONS */
 
-.stDownloadButton > button {
-    background: #173F35 !important;
-    color: white !important;
+[data-testid="stVerticalBlockBorderWrapper"] .stDownloadButton button {
+    background: #2F7656 !important;
+    color: #FFFFFF !important;
     border: none !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
     min-height: 46px;
     font-weight: 700 !important;
 }
 
-.stDownloadButton > button:hover {
-    background: #2F7656 !important;
+[data-testid="stVerticalBlockBorderWrapper"] .stDownloadButton button:hover {
+    background: #245C43 !important;
 }
 
 /* RESULT SECTION HEADINGS */
@@ -412,46 +397,29 @@ div[data-baseweb="select"] > div {
     font-family: 'Playfair Display', serif;
     font-size: 31px;
     font-weight: 700;
-    text-shadow: 0 2px 8px rgba(0,0,0,.6);
+    text-shadow: 0 2px 8px #0009;
     margin-top: 38px;
     margin-bottom: 5px;
 }
 
 .result-subtitle {
-    color: white;
+    color: #F1F5EF;
     font-size: 13px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.6);
+    text-shadow: 0 2px 8px #0009;
     margin-bottom: 18px;
-}
-
-/* STATUS MESSAGES */
-
-[data-testid="stAlert"] {
-    border-radius: 10px !important;
-}
-
-/* FOOTER */
-
-.footer {
-    text-align: center;
-    color: white;
-    padding: 30px 0;
-    font-size: 12px;
-    line-height: 1.8;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
 }
 
 /* RESPONSIVE */
 
-@media(max-width: 700px) {
+@media(max-width:700px) {
 
     .hero {
-        min-height: 250px;
-        padding: 20px;
+        min-height: 230px;
+        padding: 18px;
     }
 
     .hero-content h1 {
-        font-size: 28px;
+        font-size: 27px;
     }
 
     .brand {
@@ -460,7 +428,6 @@ div[data-baseweb="select"] > div {
 
     .nav-right {
         font-size: 8px;
-        letter-spacing: .5px;
     }
 
     [data-testid="stForm"] {
@@ -482,7 +449,7 @@ div[data-baseweb="select"] > div {
 
 
 # =====================================================
-# 3. NAVIGATION AND HERO
+# 4. NAVIGATION AND HERO
 # =====================================================
 
 st.markdown("""
@@ -494,20 +461,13 @@ st.markdown("""
 <div class="hero">
     <div class="hero-content">
         <h1>Discover Your Next Journey</h1>
-
-        <p>
-            Your personal AI travel companion.
-            Explore beautiful destinations and create
-            unforgettable travel experiences with intelligent
-            and personalized planning.
-        </p>
     </div>
 </div>
 """, unsafe_allow_html=True)
 
 
 # =====================================================
-# 4. TRAVEL FORM
+# 5. TRAVEL FORM
 # =====================================================
 
 st.markdown("""
@@ -642,7 +602,7 @@ with st.form("journey_form"):
 
 
 # =====================================================
-# 5. AI JOURNEY GENERATION
+# 6. AI JOURNEY GENERATION
 # =====================================================
 
 def generate_journey(details):
@@ -790,7 +750,7 @@ IMPORTANT RULES:
 
 
 # =====================================================
-# 6. DISPLAY HELPERS
+# 7. DISPLAY HELPERS
 # =====================================================
 
 def money(value, currency):
@@ -805,10 +765,12 @@ def money(value, currency):
 def display_list(items):
 
     if not isinstance(items, list) or not items:
+
         st.write("No information available.")
         return
 
     for index, item in enumerate(items, 1):
+
         st.markdown(f"{index}. {item}")
 
 
@@ -828,16 +790,14 @@ def section_heading(title, description=None):
 
 
 # =====================================================
-# 7. RESULT DISPLAY
+# 8. RESULT DISPLAY
 # =====================================================
 
 def show_results(data, details):
 
     currency = details["currency"]
 
-    # ---------------------------------------------
     # JOURNEY OVERVIEW
-    # ---------------------------------------------
 
     section_heading(
         "Your Journey Overview",
@@ -907,9 +867,7 @@ def show_results(data, details):
             overview.get("trip_highlights", [])
         )
 
-    # ---------------------------------------------
     # DAILY ITINERARY
-    # ---------------------------------------------
 
     section_heading(
         "Day by Day Itinerary",
@@ -1002,9 +960,7 @@ def show_results(data, details):
                         )
                     )
 
-    # ---------------------------------------------
     # BUDGET DASHBOARD
-    # ---------------------------------------------
 
     section_heading(
         "Budget Dashboard",
@@ -1052,10 +1008,7 @@ def show_results(data, details):
 
         c1.metric(
             "Your budget",
-            money(
-                details["budget"],
-                currency
-            )
+            money(details["budget"], currency)
         )
 
         c2.metric(
@@ -1100,9 +1053,7 @@ def show_results(data, details):
             budget_data.get("budget_explanation", "")
         )
 
-    # ---------------------------------------------
     # TRAVEL RECOMMENDATIONS
-    # ---------------------------------------------
 
     section_heading(
         "Travel Recommendations",
@@ -1146,9 +1097,7 @@ def show_results(data, details):
                 recommendations.get("safety", [])
             )
 
-    # ---------------------------------------------
     # PACKING CHECKLIST
-    # ---------------------------------------------
 
     section_heading(
         "Packing Checklist",
@@ -1177,9 +1126,7 @@ def show_results(data, details):
                 "No packing recommendations available."
             )
 
-    # ---------------------------------------------
     # MONEY SAVING TIPS
-    # ---------------------------------------------
 
     section_heading(
         "Smart Money Saving Tips",
@@ -1192,9 +1139,7 @@ def show_results(data, details):
             data.get("money_saving_tips", [])
         )
 
-    # ---------------------------------------------
     # DOWNLOAD TRAVEL PLAN
-    # ---------------------------------------------
 
     section_heading(
         "Download Your Travel Plan",
@@ -1310,13 +1255,15 @@ def show_results(data, details):
 
 
 # =====================================================
-# 8. GENERATE ITINERARY
+# 9. GENERATE ITINERARY
 # =====================================================
 
 if "journey_result" not in st.session_state:
+
     st.session_state.journey_result = None
 
 if "journey_details" not in st.session_state:
+
     st.session_state.journey_details = None
 
 
@@ -1402,7 +1349,7 @@ if submit:
 
 
 # =====================================================
-# 9. SHOW SAVED RESULTS
+# 10. SHOW SAVED RESULTS
 # =====================================================
 
 if (
@@ -1417,31 +1364,3 @@ if (
         st.session_state.journey_details
     )
 
-
-# =====================================================
-# 10. FOOTER
-# =====================================================
-
-st.divider()
-
-st.markdown("""
-<div class="footer">
-
-    <div style="
-        font-size:24px;
-        font-weight:800;
-        letter-spacing:3px;
-    ">
-        MUSAFIRLY
-    </div>
-
-    <br>
-
-    Your AI-powered companion for smarter journeys.
-
-    <br><br>
-
-    EXPLORE · PLAN · DISCOVER
-
-</div>
-""", unsafe_allow_html=True)
