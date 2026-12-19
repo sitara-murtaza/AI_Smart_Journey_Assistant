@@ -9,18 +9,14 @@ from groq import Groq
 from dotenv import load_dotenv
 
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer
-)
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 
 load_dotenv()
 
 # ==================================================
-# 1. APPLICATION CONFIGURATION
+# CONFIGURATION
 # ==================================================
 
 st.set_page_config(
@@ -34,7 +30,7 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
 
 # ==================================================
-# 2. POPULAR DESTINATIONS
+# POPULAR DESTINATIONS
 # ==================================================
 
 POPULAR_DESTINATIONS = [
@@ -82,7 +78,7 @@ POPULAR_DESTINATIONS = [
 
 
 # ==================================================
-# 3. SESSION STATE
+# SESSION STATE
 # ==================================================
 
 defaults = {
@@ -98,10 +94,10 @@ for key, value in defaults.items():
 
 
 # ==================================================
-# 4. CUSTOM CSS
+# CUSTOM CSS USING ST.HTML
 # ==================================================
 
-st.markdown("""
+st.html("""
 <style>
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
@@ -269,11 +265,11 @@ div[data-testid="stForm"] {
 }
 
 </style>
-""", unsafe_allow_html=True)
+""")
 
 
 # ==================================================
-# 5. HEADER
+# HEADER
 # ==================================================
 
 def show_header():
@@ -282,10 +278,10 @@ def show_header():
 
     with col1:
 
-        st.markdown("""
+        st.html("""
         <div class="brand">MUSAFIR<span>LY</span></div>
         <div class="tagline">Discover More. Travel Better.</div>
-        """, unsafe_allow_html=True)
+        """)
 
     with col2:
 
@@ -301,7 +297,7 @@ def show_header():
 
 
 # ==================================================
-# 6. DESTINATION SELECTION
+# DESTINATION SELECTION
 # ==================================================
 
 def select_destination(city):
@@ -314,18 +310,17 @@ def select_destination(city):
 
 
 # ==================================================
-# 7. POPULAR DESTINATIONS
+# POPULAR DESTINATIONS
 # ==================================================
 
 def show_destinations():
 
-    st.markdown("""
+    st.html("""
     <div class="section-title">Popular Destinations</div>
-
     <div class="section-subtitle">
         Discover some of the world's most beautiful travel destinations.
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     for row in range(2):
 
@@ -348,21 +343,18 @@ def show_destinations():
 
             with col:
 
-                st.markdown(f"""
+                st.html(f"""
                 <div class="destination-card">
 
                     <img src="{image_url}">
 
                     <div class="destination-info">
-
                         <h3>{city}</h3>
-
                         <p>{country}</p>
-
                     </div>
 
                 </div>
-                """, unsafe_allow_html=True)
+                """)
 
                 if st.button(
                     f"Explore {city}",
@@ -388,12 +380,12 @@ def show_destinations():
 
 
 # ==================================================
-# 8. HOME PAGE
+# HOME PAGE
 # ==================================================
 
 def show_home():
 
-    st.markdown("""
+    st.html("""
     <div class="hero">
 
         <div class="small-label">
@@ -412,11 +404,11 @@ def show_home():
         </p>
 
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     show_destinations()
 
-    st.markdown("""
+    st.html("""
     <div class="section-title">
         Why Travel With Musafirly?
     </div>
@@ -424,63 +416,54 @@ def show_home():
     <div class="section-subtitle">
         Everything you need to make your journey memorable.
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
 
-        st.markdown("""
+        st.html("""
         <div class="destination-card" style="padding:22px;">
-
             <h3>Smart Trip Planning</h3>
-
             <p>
                 Generate personalized travel itineraries according
                 to your preferences and travel dates.
             </p>
-
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
     with c2:
 
-        st.markdown("""
+        st.html("""
         <div class="destination-card" style="padding:22px;">
-
             <h3>Budget Management</h3>
-
             <p>
                 Explore estimated travel expenses and organize
                 your trip according to your budget.
             </p>
-
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
     with c3:
 
-        st.markdown("""
+        st.html("""
         <div class="destination-card" style="padding:22px;">
-
             <h3>Personalized Experiences</h3>
-
             <p>
                 Discover attractions, local experiences and
                 activities that match your interests.
             </p>
-
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
 
 # ==================================================
-# 9. EXPLORE ALL DESTINATIONS
+# EXPLORE ALL DESTINATIONS
 # ==================================================
 
 def show_explore_page():
 
-    st.markdown("""
+    st.html("""
     <div class="section-title">
         Explore All Destinations
     </div>
@@ -488,7 +471,7 @@ def show_explore_page():
     <div class="section-subtitle">
         Find your next adventure anywhere in the world.
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     search = st.text_input(
         "Search a destination",
@@ -511,7 +494,6 @@ def show_explore_page():
         col1, col2 = st.columns([4, 1])
 
         with col1:
-
             st.markdown(f"**{city}, {country}**")
 
         with col2:
@@ -547,7 +529,7 @@ def show_explore_page():
 
 
 # ==================================================
-# 10. AI JOURNEY GENERATION
+# AI JOURNEY GENERATION
 # ==================================================
 
 def generate_journey(
@@ -592,9 +574,8 @@ REQUIREMENTS:
 
 1. Introduce the destination.
 2. Explain the journey from the departure location to the destination.
-3. Suggest suitable transportation options for the international
-   or domestic journey.
-4. Include relevant airport or station information where appropriate.
+3. Suggest suitable domestic or international transportation.
+4. Include relevant airport or station information.
 5. Create a detailed day-by-day itinerary.
 6. Include morning, afternoon and evening activities.
 7. Suggest popular tourist attractions.
@@ -609,12 +590,12 @@ REQUIREMENTS:
 16. Suggest what travelers should pack.
 17. Consider the number of travelers and budget.
 18. Include practical advice about travel documents and entry
-    requirements, without claiming visa eligibility is confirmed.
+    requirements without claiming visa eligibility is confirmed.
 
 IMPORTANT:
 
 - The destination can be any country or city in the world.
-- Do not restrict travel suggestions to eight popular destinations.
+- Do not restrict suggestions to eight popular destinations.
 - Do not invent confirmed flight schedules, ticket prices,
   hotel bookings or reservations.
 - Clearly label prices and costs as estimates.
@@ -647,7 +628,6 @@ Create a complete and professionally organized travel plan.
             ],
 
             temperature=0.6,
-
             max_completion_tokens=5000
         )
 
@@ -664,12 +644,12 @@ Create a complete and professionally organized travel plan.
 
 
 # ==================================================
-# 11. TRIP PLANNING FORM
+# TRIP PLANNING FORM
 # ==================================================
 
 def show_planner():
 
-    st.markdown("""
+    st.html("""
     <div class="section-title">
         Plan Your Smart Journey
     </div>
@@ -678,7 +658,7 @@ def show_planner():
         Tell us about your journey and let Musafirly
         create a personalized travel experience.
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     with st.form("travel_form"):
 
@@ -781,21 +761,13 @@ def show_planner():
             ):
 
                 result = generate_journey(
-
                     departure=departure.strip(),
-
                     destination=destination.strip(),
-
                     days=days,
-
                     budget=budget,
-
                     travelers=travelers,
-
                     travel_style=travel_style,
-
                     start_date=start_date,
-
                     additional_preferences=additional_preferences
                 )
 
@@ -804,19 +776,12 @@ def show_planner():
                 st.session_state.travel_result = result
 
                 st.session_state.trip_data = {
-
                     "departure": departure.strip(),
-
                     "destination": destination.strip(),
-
                     "days": days,
-
                     "budget": budget,
-
                     "travelers": travelers,
-
                     "start_date": str(start_date)
-
                 }
 
                 st.session_state.page = "result"
@@ -825,7 +790,7 @@ def show_planner():
 
 
 # ==================================================
-# 12. PDF GENERATION
+# PDF GENERATION
 # ==================================================
 
 def generate_pdf(content, departure, destination):
@@ -860,7 +825,6 @@ def generate_pdf(content, departure, destination):
     )
 
     story = [
-
         Paragraph("MUSAFIRLY", title_style),
 
         Paragraph(
@@ -870,7 +834,6 @@ def generate_pdf(content, departure, destination):
         ),
 
         Spacer(1, 15)
-
     ]
 
     for line in content.split("\n"):
@@ -905,11 +868,9 @@ def generate_pdf(content, departure, destination):
 
         else:
 
-            clean_line = escape(line)
-
             story.append(
                 Paragraph(
-                    clean_line,
+                    escape(line),
                     body_style
                 )
             )
@@ -931,7 +892,7 @@ def generate_pdf(content, departure, destination):
 
 
 # ==================================================
-# 13. TRAVEL RESULT PAGE
+# TRAVEL RESULT PAGE
 # ==================================================
 
 def show_result():
@@ -950,7 +911,7 @@ def show_result():
 
     result = st.session_state.travel_result
 
-    st.markdown("""
+    st.html("""
     <div class="section-title">
         Your Personalized Travel Plan
     </div>
@@ -958,7 +919,7 @@ def show_result():
     <div class="section-subtitle">
         Your journey is ready. Explore your personalized itinerary below.
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     st.markdown(f"### {departure} to {destination}")
 
@@ -1000,12 +961,12 @@ def show_result():
 
 
 # ==================================================
-# 14. FOOTER
+# FOOTER
 # ==================================================
 
 def show_footer():
 
-    st.markdown("""
+    st.html("""
     <div class="footer">
 
         <strong>MUSAFIRLY</strong><br>
@@ -1015,11 +976,11 @@ def show_footer():
         Your journey, intelligently planned.
 
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 # ==================================================
-# 15. MAIN APPLICATION
+# MAIN APPLICATION
 # ==================================================
 
 show_header()
