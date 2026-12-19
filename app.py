@@ -1,6 +1,7 @@
 
 import os
 import io
+import re
 from datetime import date, timedelta
 from xml.sax.saxutils import escape
 
@@ -9,9 +10,13 @@ from groq import Groq
 from dotenv import load_dotenv
 
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table,
+    TableStyle, HRFlowable
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 
 load_dotenv()
 
@@ -77,7 +82,7 @@ def go_back():
 
 
 # ==========================================
-# CSS
+# RESPONSIVE CSS
 # ==========================================
 
 st.html("""
@@ -85,12 +90,22 @@ st.html("""
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 
-* {
-    font-family: 'DM Sans', sans-serif;
+:root {
+    --green: #174e43;
+    --dark-green: #123b35;
+    --gold: #d49a55;
+    --text: #263b35;
+    --muted: #64748b;
+    --background: #f8fafc;
+}
+
+html, body, [class*="css"] {
+    font-family: 'DM Sans', sans-serif !important;
 }
 
 .stApp {
-    background: #f8fafc;
+    background: var(--background);
+    color: var(--text) !important;
 }
 
 .block-container {
@@ -103,53 +118,118 @@ header[data-testid="stHeader"] {
     background: transparent;
 }
 
+/* GENERAL TEXT VISIBILITY */
+
+.stMarkdown,
+.stMarkdown p,
+.stMarkdown li,
+.stMarkdown label,
+.stText,
+div[data-testid="stWidgetLabel"],
+div[data-testid="stWidgetLabel"] p,
+div[data-testid="stWidgetLabel"] label,
+.stRadio label,
+.stCheckbox label {
+    color: var(--text) !important;
+}
+
+h1, h2, h3, h4, h5 {
+    color: var(--dark-green) !important;
+    font-family: 'DM Sans', sans-serif;
+}
+
 .brand-tagline {
-    color: #64748b;
+    color: #64748b !important;
     font-size: 11px;
     margin-top: 2px;
 }
 
+/* BUTTONS */
+
 div.stButton > button {
-    background: #174e43;
-    color: white;
-    border: 1px solid #174e43;
+    background: var(--green) !important;
+    color: white !important;
+    border: 1px solid var(--green) !important;
     border-radius: 9px;
     font-weight: 600;
-    min-height: 40px;
+    min-height: 42px;
+    transition: all .2s ease;
 }
 
 div.stButton > button:hover {
-    background: #d49a55;
-    border-color: #d49a55;
-    color: white;
+    background: var(--gold) !important;
+    border-color: var(--gold) !important;
+    color: white !important;
 }
 
 div.stDownloadButton > button {
-    background: #174e43;
-    color: white;
+    background: var(--green) !important;
+    color: white !important;
     border-radius: 9px;
     border: none;
+    min-height: 45px;
 }
 
+/* FORM */
+
 div[data-testid="stForm"] {
-    background: white;
+    background: white !important;
     border: 1px solid #e5e9ed;
     border-radius: 15px;
     padding: 23px;
 }
 
+/* INPUT FIELDS */
+
+div[data-testid="stTextInput"] input,
+div[data-testid="stNumberInput"] input,
+div[data-testid="stDateInput"] input,
+div[data-testid="stTextArea"] textarea {
+    background: #ffffff !important;
+    color: #263b35 !important;
+    border: 1px solid #cbd5d1 !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    -webkit-text-fill-color: #263b35 !important;
+}
+
+div[data-testid="stTextInput"] input::placeholder,
+div[data-testid="stTextArea"] textarea::placeholder {
+    color: #78877f !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: #78877f !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] {
+    background: white !important;
+    color: #263b35 !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] * {
+    color: #263b35 !important;
+}
+
+div[data-testid="stNumberInput"] button,
+div[data-testid="stDateInput"] button {
+    color: var(--green) !important;
+}
+
+/* TITLES */
+
 .section-title {
     font-family: 'Playfair Display', serif;
     font-size: 30px;
-    color: #123b35;
+    color: var(--dark-green) !important;
     margin-top: 25px;
 }
 
 .section-subtitle {
-    color: #64748b;
+    color: var(--muted) !important;
     font-size: 14px;
     margin-bottom: 20px;
 }
+
+/* HERO */
 
 .hero {
     background: linear-gradient(110deg, #0c2f2b, #185348);
@@ -162,14 +242,16 @@ div[data-testid="stForm"] {
 .hero h1 {
     font-family: 'Playfair Display', serif;
     font-size: 46px;
-    color: white;
+    color: white !important;
 }
 
 .hero p {
-    color: #e1eee9;
+    color: #e1eee9 !important;
     line-height: 1.8;
     max-width: 650px;
 }
+
+/* DESTINATIONS */
 
 .destination-card {
     background: white;
@@ -190,15 +272,17 @@ div[data-testid="stForm"] {
 }
 
 .destination-info h3 {
-    color: #123b35;
+    color: var(--dark-green) !important;
     font-size: 16px;
     margin: 0;
 }
 
 .destination-info p {
-    color: #64748b;
+    color: var(--muted) !important;
     font-size: 12px;
 }
+
+/* PLANNER IMAGE */
 
 .travel-intro {
     min-height: 610px;
@@ -222,22 +306,24 @@ div[data-testid="stForm"] {
 .travel-intro h2 {
     font-family: 'Playfair Display', serif;
     font-size: 35px;
-    color: white;
+    color: white !important;
 }
 
 .travel-intro p,
 .travel-intro li {
-    color: #e4eee9;
+    color: #e4eee9 !important;
     font-size: 13px;
     line-height: 1.9;
 }
 
 .travel-intro .eyebrow {
-    color: #e6bd83;
+    color: #e6bd83 !important;
     letter-spacing: 2px;
     font-size: 11px;
     font-weight: 700;
 }
+
+/* FEATURE CARDS */
 
 .feature-box {
     background: white;
@@ -248,33 +334,207 @@ div[data-testid="stForm"] {
 }
 
 .feature-box h4 {
-    color: #174e43;
+    color: var(--green) !important;
     font-size: 15px;
 }
 
 .feature-box p {
-    color: #64748b;
+    color: var(--muted) !important;
     font-size: 12px;
     line-height: 1.7;
 }
 
+/* FOOTER */
+
 .footer {
     text-align: center;
-    color: #64748b;
+    color: var(--muted) !important;
     font-size: 12px;
     padding: 25px 0;
     margin-top: 40px;
     border-top: 1px solid #e5e9ed;
 }
 
-@media(max-width:768px) {
-    .travel-intro {
-        min-height: 380px;
-        margin-bottom: 20px;
+/* TABLES AND RESULTS */
+
+.stDataFrame {
+    width: 100%;
+}
+
+div[data-testid="stMarkdownContainer"] table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+div[data-testid="stMarkdownContainer"] th {
+    background: var(--green) !important;
+    color: white !important;
+}
+
+div[data-testid="stMarkdownContainer"] td {
+    color: var(--text) !important;
+}
+
+/* MOBILE RESPONSIVE DESIGN */
+
+@media screen and (max-width: 768px) {
+
+    .block-container {
+        padding: 1rem 1rem 2rem !important;
+        max-width: 100% !important;
+    }
+
+    /* Stack columns vertically on phones */
+    div[data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+        min-width: 100% !important;
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+
+    /* Header */
+    .brand-tagline {
+        font-size: 11px !important;
+    }
+
+    /* Hero */
+    .hero {
+        padding: 32px 22px !important;
+        margin: 12px 0 25px !important;
+        border-radius: 15px !important;
     }
 
     .hero h1 {
-        font-size: 32px;
+        font-size: 30px !important;
+        line-height: 1.35 !important;
+    }
+
+    .hero p {
+        font-size: 13px !important;
+        line-height: 1.7 !important;
+    }
+
+    /* Headings */
+    .section-title {
+        font-size: 25px !important;
+        line-height: 1.35 !important;
+        margin-top: 20px !important;
+    }
+
+    .section-subtitle {
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+    }
+
+    h1 {
+        font-size: 27px !important;
+    }
+
+    h2 {
+        font-size: 23px !important;
+    }
+
+    h3 {
+        font-size: 19px !important;
+    }
+
+    /* Form */
+    div[data-testid="stForm"] {
+        padding: 16px 13px !important;
+        border-radius: 12px !important;
+        width: 100% !important;
+    }
+
+    div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stWidgetLabel"] label {
+        color: #263b35 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+    }
+
+    div[data-testid="stTextInput"] input,
+    div[data-testid="stNumberInput"] input,
+    div[data-testid="stDateInput"] input,
+    div[data-testid="stTextArea"] textarea {
+        min-height: 43px !important;
+        font-size: 14px !important;
+    }
+
+    /* Planner image */
+    .travel-intro {
+        min-height: 350px !important;
+        padding: 23px !important;
+        margin-bottom: 15px !important;
+    }
+
+    .travel-intro h2 {
+        font-size: 27px !important;
+    }
+
+    .travel-intro p,
+    .travel-intro li {
+        font-size: 13px !important;
+    }
+
+    /* Destination images */
+    .destination-card img {
+        height: 190px !important;
+    }
+
+    /* Feature boxes */
+    .feature-box {
+        min-height: auto !important;
+        padding: 17px !important;
+        margin-bottom: 8px !important;
+    }
+
+    /* Buttons */
+    div.stButton > button,
+    div.stDownloadButton > button {
+        min-height: 45px !important;
+        font-size: 14px !important;
+    }
+
+    /* Results */
+    div[data-testid="stMarkdownContainer"] {
+        overflow-wrap: anywhere;
+    }
+
+    div[data-testid="stMarkdownContainer"] table {
+        font-size: 12px !important;
+        display: block;
+        overflow-x: auto;
+    }
+
+    .footer {
+        padding: 20px 10px !important;
+        font-size: 11px !important;
+    }
+}
+
+/* SMALL MOBILE SCREENS */
+
+@media screen and (max-width: 400px) {
+
+    .block-container {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    .hero h1 {
+        font-size: 26px !important;
+    }
+
+    .section-title {
+        font-size: 23px !important;
+    }
+
+    div[data-testid="stForm"] {
+        padding: 12px 10px !important;
     }
 }
 
@@ -283,7 +543,7 @@ div[data-testid="stForm"] {
 
 
 # ==========================================
-# HEADER WITH YOUR LOGO
+# HEADER
 # ==========================================
 
 def show_header():
@@ -302,18 +562,19 @@ def show_header():
 
         with text_col:
             st.markdown(
-                    """
-                    <div style="
-                        font-size: 40px;
-                        font-weight: 800;
-                        color: #123b35;
-                        letter-spacing: 0.5px;
-                    ">
-                        MUSAFIRLY
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
+                """
+                <div style="
+                    font-size: 40px;
+                    font-weight: 800;
+                    color: #123b35;
+                    letter-spacing: 0.5px;
+                ">
+                    MUSAFIRLY
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
             st.markdown(
                 '<div class="brand-tagline">'
                 'Discover More. Travel Better.'
@@ -323,7 +584,6 @@ def show_header():
 
     with col2:
 
-        # Always navigates to destination selection.
         if st.button(
             "Plan Your Trip",
             key="header_plan_trip",
@@ -590,6 +850,9 @@ Important:
 - Clearly label all prices as estimates.
 - Mention relevant currencies.
 - Make the plan practical and personalized.
+- Use clear Markdown headings and properly formatted tables.
+- Clearly identify travel advisories and serious safety concerns.
+- Do not present unverified prices, transport routes or entry requirements as confirmed facts.
 """
 
     try:
@@ -824,27 +1087,12 @@ def show_planner():
         </div>
         """)
 
+
+# ==========================================
+# PROFESSIONAL PDF GENERATION
+# ==========================================
+
 def generate_pdf(content, departure, destination):
-
-    import re
-    import io
-    from xml.sax.saxutils import escape
-
-    from reportlab.lib.pagesizes import A4
-    from reportlab.platypus import (
-        SimpleDocTemplate,
-        Paragraph,
-        Spacer,
-        Table,
-        TableStyle,
-        HRFlowable
-    )
-    from reportlab.lib.styles import (
-        getSampleStyleSheet,
-        ParagraphStyle
-    )
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER
 
     buffer = io.BytesIO()
 
@@ -952,9 +1200,7 @@ def generate_pdf(content, departure, destination):
 
     def format_inline(text):
 
-        text = clean_text(text)
-
-        text = escape(text)
+        text = escape(clean_text(text))
 
         text = re.sub(
             r'\*\*(.*?)\*\*',
@@ -977,8 +1223,6 @@ def generate_pdf(content, departure, destination):
         return text
 
     story = []
-
-    # BRAND HEADER
 
     story.append(Paragraph("MUSAFIRLY", styles["Brand"]))
 
@@ -1007,14 +1251,10 @@ def generate_pdf(content, departure, destination):
 
     story.append(Spacer(1, 12))
 
-    # REMOVE DUPLICATE TITLE IF PRESENT
-
     lines = content.splitlines()
 
     if lines and "travel itinerary" in lines[0].lower():
         lines = lines[1:]
-
-    # PARSE MARKDOWN TABLES
 
     def is_table_line(line):
 
@@ -1085,8 +1325,6 @@ def generate_pdf(content, departure, destination):
         story.append(table)
         story.append(Spacer(1, 10))
 
-    # PROCESS CONTENT
-
     i = 0
 
     while i < len(lines):
@@ -1096,8 +1334,6 @@ def generate_pdf(content, departure, destination):
         if not line:
             i += 1
             continue
-
-        # TABLE
 
         if is_table_line(line):
 
@@ -1112,8 +1348,6 @@ def generate_pdf(content, departure, destination):
             parse_table(table_lines)
             continue
 
-        # HORIZONTAL LINE
-
         if line in ("---", "***", "___"):
 
             story.append(HRFlowable(
@@ -1127,10 +1361,14 @@ def generate_pdf(content, departure, destination):
             i += 1
             continue
 
-        # HEADINGS
-
         heading_match = re.match(
             r'^(#{1,3})\s*(.*)',
+            line
+        )
+
+        # Also recognize numbered bold Markdown headings.
+        bold_heading = re.match(
+            r'^\*\*(\d+\.\s+.*?)\*\*$',
             line
         )
 
@@ -1153,7 +1391,15 @@ def generate_pdf(content, departure, destination):
             i += 1
             continue
 
-        # BLOCKQUOTES
+        if bold_heading:
+
+            story.append(Paragraph(
+                format_inline(bold_heading.group(1)),
+                styles["Section"]
+            ))
+
+            i += 1
+            continue
 
         if line.startswith(">"):
 
@@ -1167,8 +1413,6 @@ def generate_pdf(content, departure, destination):
             i += 1
             continue
 
-        # BULLET LISTS
-
         if line.startswith(("- ", "* ")):
 
             bullet = line[2:].strip()
@@ -1180,8 +1424,6 @@ def generate_pdf(content, departure, destination):
 
             i += 1
             continue
-
-        # NUMBERED LISTS
 
         number_match = re.match(r'^(\d+)\.\s+(.*)', line)
 
@@ -1198,16 +1440,12 @@ def generate_pdf(content, departure, destination):
             i += 1
             continue
 
-        # NORMAL PARAGRAPHS
-
         story.append(Paragraph(
             format_inline(line),
             styles["BodyCustom"]
         ))
 
         i += 1
-
-    # FOOTER
 
     story.append(Spacer(1, 20))
 
@@ -1230,12 +1468,9 @@ def generate_pdf(content, departure, destination):
         )
     ))
 
-    # PAGE NUMBERS
-
     def add_page_number(canvas, document):
 
         canvas.saveState()
-
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.HexColor("#64748B"))
 
@@ -1282,7 +1517,7 @@ def show_result():
     </div>
     """)
 
-    st.markdown(f"### {departure} to {destination}")
+    st.markdown(f"### {escape(departure)} to {escape(destination)}")
 
     st.markdown(result)
 
