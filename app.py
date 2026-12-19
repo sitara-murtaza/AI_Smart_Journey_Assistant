@@ -301,7 +301,19 @@ def show_header():
                 st.warning("Please add logo.webp beside app.py")
 
         with text_col:
-            st.markdown("**MUSAFIRLY**")
+            st.markdown(
+                    """
+                    <div style="
+                        font-size: 18px;
+                        font-weight: 800;
+                        color: #123b35;
+                        letter-spacing: 0.5px;
+                    ">
+                        MUSAFIRLY
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
             st.markdown(
                 '<div class="brand-tagline">'
                 'Discover More. Travel Better.'
