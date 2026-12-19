@@ -1,3 +1,4 @@
+
 import os
 import re
 import streamlit as st
@@ -41,36 +42,40 @@ st.markdown("""
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
+/* Forest green color system */
+
 :root {
     --forest: #173F35;
     --deep: #091B16;
-    --panel: rgba(12, 34, 27, 0.91);
-    --panel-soft: rgba(18, 48, 38, 0.88);
+    --green: #2F7656;
     --accent: #A8D5B5;
+    --white: #FFFFFF;
     --text: #F4F7F3;
-    --muted: #B7C7BE;
-    --border: rgba(214, 235, 220, 0.20);
+    --muted: #C1D0C7;
+    --border: rgba(214,235,220,0.25);
+
+    --primary-color: #2F7656;
 }
 
-/* Full page scenic background */
+/* =====================================================
+   FULL PAGE BACKGROUND
+===================================================== */
 
 html, body, .stApp {
     font-family: 'DM Sans', sans-serif;
     color: var(--text);
-    background: #091B16;
+    background-color: #091B16;
 }
 
 .stApp {
-    background:
-        linear-gradient(
-            115deg,
-            rgba(4, 20, 15, .94) 0%,
-            rgba(7, 29, 22, .83) 48%,
-            rgba(7, 24, 19, .72) 100%
-        ),
-        url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90")
-        center center / cover fixed;
-    background-attachment: fixed;
+    background-image: url(
+        "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90"
+    ) !important;
+
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
 }
 
 [data-testid="stAppViewContainer"],
@@ -85,128 +90,125 @@ html, body, .stApp {
     padding-bottom: 3rem;
 }
 
-#MainMenu, footer {
+#MainMenu,
+footer {
     visibility: hidden;
 }
 
 header[data-testid="stHeader"] {
-    background: rgba(5, 20, 15, .20);
+    background: transparent !important;
 }
 
-/* Navigation */
+/* =====================================================
+   NAVIGATION BAR
+===================================================== */
 
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 13px 2px 20px;
+    padding: 14px 3px 20px;
     margin-bottom: 28px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid rgba(255,255,255,0.35);
 }
 
 .brand {
     color: #FFFFFF;
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
-    letter-spacing: .7px;
+    letter-spacing: 0.8px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.4);
 }
 
 .nav-right {
-    color: #D2E2D7;
+    color: #FFFFFF;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.7px;
     text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0,0,0,.5);
 }
 
-/* Hero section */
+/* =====================================================
+   HERO IMAGE - NO TEXT, NO GREEN OVERLAY
+===================================================== */
 
 .hero {
-    position: relative;
-    overflow: hidden;
-    min-height: 350px;
-    padding: 54px 58px;
-    margin-bottom: 38px;
-    border: 1px solid rgba(255,255,255,.20);
+    width: 100%;
+    min-height: 420px;
     border-radius: 22px;
+    margin-bottom: 40px;
 
-    background:
-        linear-gradient(
-            90deg,
-            rgba(5, 25, 18, .91) 0%,
-            rgba(8, 35, 25, .62) 55%,
-            rgba(8, 35, 25, .10) 100%
-        ),
-        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90")
-        center 48% / cover;
+    background-image: url(
+        "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90"
+    );
 
-    box-shadow: 0 22px 60px rgba(0,0,0,.28);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    box-shadow: 0 20px 55px rgba(0,0,0,0.25);
 }
 
-.hero-label {
-    color: #C5E5CE;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-}
-
-.hero h1 {
-    color: #FFFFFF !important;
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(38px, 5vw, 59px);
-    line-height: 1.12;
-    max-width: 650px;
-    margin: 17px 0 13px;
-}
-
-.hero p {
-    color: #E1ECE5 !important;
-    font-size: 15px;
-    line-height: 1.8;
-    max-width: 510px;
-    margin: 0;
-}
-
-/* Section headings */
+/* =====================================================
+   SECTION HEADINGS
+===================================================== */
 
 .section-title {
     color: #FFFFFF;
     font-family: 'Playfair Display', serif;
-    font-size: 30px;
+    font-size: 31px;
     font-weight: 600;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 10px rgba(0,0,0,.65);
 }
 
 .section-description {
-    color: #C1D0C7;
+    color: #FFFFFF;
     font-size: 13px;
-    margin-bottom: 22px;
+    margin-bottom: 23px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.7);
 }
 
 .subheading {
-    color: #D6EBDD;
+    color: #E0F1E5;
     font-size: 15px;
     font-weight: 700;
-    margin: 5px 0 15px;
+    margin: 5px 0 16px;
 }
 
-/* Form and cards */
-
-[data-testid="stForm"],
-[data-testid="stVerticalBlockBorderWrapper"] {
-    background: var(--panel) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 14px 38px rgba(0,0,0,.18);
-}
+/* =====================================================
+   FORM WITH ITS OWN SCENIC IMAGE
+===================================================== */
 
 [data-testid="stForm"] {
-    padding: 24px 25px 18px !important;
+    position: relative;
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            rgba(8,30,22,0.88),
+            rgba(8,30,22,0.91)
+        ),
+        url(
+            "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=85"
+        );
+
+    background-size: cover !important;
+    background-position: center !important;
+
+    border: 1px solid rgba(190,220,195,0.35) !important;
+    border-radius: 18px !important;
+    padding: 25px !important;
+
+    box-shadow: 0 18px 45px rgba(0,0,0,.28);
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(9,30,22,0.91) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 14px 38px rgba(0,0,0,.22);
 }
 
 [data-testid="stVerticalBlockBorderWrapper"] > div {
@@ -217,7 +219,9 @@ header[data-testid="stHeader"] {
     gap: 1rem;
 }
 
-/* Inputs */
+/* =====================================================
+   INPUT LABELS
+===================================================== */
 
 .stTextInput label,
 .stTextArea label,
@@ -226,18 +230,20 @@ header[data-testid="stHeader"] {
 .stSelectbox label,
 .stMultiSelect label,
 .stSlider label {
-    color: #DCE9E0 !important;
+    color: #FFFFFF !important;
     font-size: 12px !important;
     font-weight: 600 !important;
 }
+
+/* Input fields */
 
 .stTextInput input,
 .stNumberInput input,
 .stDateInput input,
 .stTextArea textarea {
-    background: rgba(245,249,246,.97) !important;
+    background: #F8FAF8 !important;
     color: #19372B !important;
-    border: 1px solid rgba(190,215,198,.55) !important;
+    border: 1px solid #C6D7CC !important;
     border-radius: 9px !important;
 }
 
@@ -247,8 +253,8 @@ header[data-testid="stHeader"] {
 }
 
 div[data-baseweb="select"] > div {
-    background: rgba(245,249,246,.97) !important;
-    border-color: rgba(190,215,198,.55) !important;
+    background: #F8FAF8 !important;
+    border: 1px solid #C6D7CC !important;
     border-radius: 9px !important;
     color: #19372B !important;
 }
@@ -257,38 +263,83 @@ div[data-baseweb="select"] span {
     color: #19372B !important;
 }
 
+/* Selected multiselect options */
+
 .stMultiSelect [data-baseweb="tag"] {
     background: #DCEBDD !important;
+    border: 1px solid #A8C8B0 !important;
 }
 
 .stMultiSelect [data-baseweb="tag"] span {
     color: #173F35 !important;
 }
 
-/* Buttons */
+/* =====================================================
+   REMOVE PINK AND PURPLE ACCENTS
+===================================================== */
+
+.stApp {
+    accent-color: #2F7656 !important;
+}
+
+input,
+textarea,
+select {
+    accent-color: #2F7656 !important;
+}
+
+.stTextInput input:focus,
+.stNumberInput input:focus,
+.stTextArea textarea:focus {
+    border-color: #5C9875 !important;
+    box-shadow: 0 0 0 1px #5C9875 !important;
+}
+
+div[data-baseweb="select"] > div:focus-within {
+    border-color: #5C9875 !important;
+    box-shadow: 0 0 0 1px #5C9875 !important;
+}
+
+/* Slider */
+
+.stSlider [data-baseweb="slider"] div[role="slider"] {
+    background-color: #A8D5B5 !important;
+    border-color: #A8D5B5 !important;
+}
+
+.stSlider [data-baseweb="slider"] div[data-testid="stTickBar"] {
+    background: #A8D5B5 !important;
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
 
 .stButton > button,
 .stFormSubmitButton > button {
     background: #2F7656 !important;
     color: #FFFFFF !important;
-    border: 1px solid rgba(210,239,219,.25) !important;
+    border: 1px solid rgba(210,239,219,.3) !important;
     border-radius: 10px !important;
-    min-height: 48px;
+    min-height: 49px;
     font-weight: 700 !important;
-    transition: .2s ease;
+    transition: 0.2s ease;
 }
 
 .stButton > button:hover,
 .stFormSubmitButton > button:hover {
     background: #3B8A65 !important;
-    transform: translateY(-1px);
     color: #FFFFFF !important;
+    border-color: #A8D5B5 !important;
+    transform: translateY(-1px);
 }
 
-/* Generated itinerary */
+/* =====================================================
+   ITINERARY CONTENT
+===================================================== */
 
 [data-testid="stMarkdownContainer"] {
-    color: #EAF1EC;
+    color: #FFFFFF;
 }
 
 [data-testid="stMarkdownContainer"] h1,
@@ -306,7 +357,7 @@ div[data-baseweb="select"] span {
 
 [data-testid="stMarkdownContainer"] table {
     width: 100%;
-    background: rgba(7,25,18,.72);
+    background: rgba(7,25,18,.85);
     border-collapse: collapse;
 }
 
@@ -322,54 +373,74 @@ div[data-baseweb="select"] span {
     border-bottom: 1px solid var(--border);
 }
 
-/* Budget cards */
+/* =====================================================
+   BUDGET SUMMARY CARDS
+===================================================== */
 
 [data-testid="stMetric"] {
-    background: rgba(25, 67, 49, .56);
+    background: rgba(25,67,49,.78);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 13px;
+    padding: 15px;
 }
 
 [data-testid="stMetricLabel"] {
-    color: #C7D8CD !important;
+    color: #D2E2D7 !important;
 }
 
 [data-testid="stMetricValue"] {
     color: #FFFFFF !important;
 }
 
-/* Download button */
+/* =====================================================
+   DOWNLOAD BUTTON
+===================================================== */
 
 .stDownloadButton > button {
-    background: transparent !important;
-    color: #E6F2E9 !important;
-    border: 1px solid #9CC7A8 !important;
+    background: #173F35 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #A8D5B5 !important;
     border-radius: 9px !important;
     font-weight: 700 !important;
     min-height: 45px;
 }
 
+.stDownloadButton > button:hover {
+    background: #2F7656 !important;
+    color: #FFFFFF !important;
+}
+
+/* =====================================================
+   OTHER ELEMENTS
+===================================================== */
+
 hr {
-    border-color: var(--border) !important;
+    border-color: rgba(255,255,255,.25) !important;
 }
 
 .stCaption,
 [data-testid="stCaptionContainer"] {
-    color: #BDCEC3 !important;
+    color: #D2E2D7 !important;
+}
+
+[data-testid="stAlert"] {
+    border-radius: 10px;
 }
 
 /* Footer */
 
 .footer {
     text-align: center;
-    color: #B8C9BE;
+    color: #FFFFFF;
     font-size: 11px;
-    letter-spacing: .5px;
-    padding: 28px 0 8px;
+    letter-spacing: .6px;
+    padding: 30px 0 10px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.7);
 }
 
-/* Responsive */
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
 
 @media (max-width: 700px) {
 
@@ -379,12 +450,8 @@ hr {
     }
 
     .hero {
-        padding: 32px 25px;
-        min-height: 300px;
-    }
-
-    .hero h1 {
-        font-size: 38px;
+        min-height: 280px;
+        border-radius: 15px;
     }
 
     .navbar {
@@ -403,6 +470,10 @@ hr {
     [data-testid="stForm"] {
         padding: 17px 14px !important;
     }
+
+    .section-title {
+        font-size: 26px;
+    }
 }
 
 </style>
@@ -410,7 +481,7 @@ hr {
 
 
 # =====================================================
-# 4. NAVIGATION AND HERO
+# 4. NAVIGATION AND IMAGE-ONLY HERO
 # =====================================================
 
 st.markdown("""
@@ -421,23 +492,7 @@ st.markdown("""
     </div>
 </div>
 
-<section class="hero">
-
-    <div class="hero-label">
-        Your next adventure begins here
-    </div>
-
-    <h1>
-        Discover somewhere<br>
-        extraordinary.
-    </h1>
-
-    <p>
-        Thoughtfully designed travel plans, meaningful experiences
-        and smarter budget planning, all in one place.
-    </p>
-
-</section>
+<section class="hero"></section>
 """, unsafe_allow_html=True)
 
 
@@ -449,12 +504,15 @@ st.markdown("""
 <div class="section-title">Plan your journey</div>
 
 <div class="section-description">
-Tell us where you want to go. We will help shape the journey around you.
+Share your travel details and preferences to create
+a journey designed around you.
 </div>
 """, unsafe_allow_html=True)
 
 
 with st.form("journey_form"):
+
+    # Destination information
 
     st.markdown(
         '<div class="subheading">01 &nbsp; Destination details</div>',
@@ -493,6 +551,8 @@ with st.form("journey_form"):
 
     st.divider()
 
+    # Budget information
+
     st.markdown(
         '<div class="subheading">02 &nbsp; Budget and travelers</div>',
         unsafe_allow_html=True
@@ -526,6 +586,8 @@ with st.form("journey_form"):
         )
 
     st.divider()
+
+    # Travel preferences
 
     st.markdown(
         '<div class="subheading">03 &nbsp; Travel preferences</div>',
@@ -568,12 +630,12 @@ with st.form("journey_form"):
         )
 
     additional_notes = st.text_area(
-        "Anything else we should know?",
+        "Additional preferences",
         placeholder=(
             "Mention special requirements, preferred experiences "
             "or places you want to include."
         ),
-        height=95
+        height=100
     )
 
     st.write("")
@@ -639,9 +701,10 @@ def generate_journey(
     prompt = f"""
 You are a professional travel planning consultant.
 
-Create a detailed, realistic and personalized travel itinerary.
+Create a detailed, realistic and personalized travel itinerary
+using the information provided below.
 
-TRAVEL DETAILS
+TRAVEL DETAILS:
 
 Starting Location: {origin}
 Destination: {destination}
@@ -654,7 +717,7 @@ Travel Style: {travel_style}
 Interests: {", ".join(interests)}
 Additional Preferences: {additional_notes}
 
-REQUIRED SECTIONS
+REQUIRED SECTIONS:
 
 1. JOURNEY OVERVIEW
 
@@ -664,13 +727,21 @@ Explain the journey and summarize the travel experience.
 
 Create a separate heading for each day.
 
-For every day include suggested places, activities,
-approximate time allocation and food recommendations.
+For every day include:
+Suggested places to visit.
+Activities and experiences.
+Suggested time allocation.
+Food recommendations.
 
 3. ESTIMATED BUDGET BREAKDOWN
 
-Include transportation, accommodation, food, activities,
-other expenses and estimated total cost.
+Include:
+Transportation.
+Accommodation.
+Food.
+Activities.
+Other expenses.
+Estimated total cost.
 
 Explain whether the total fits the user's budget.
 
@@ -683,12 +754,15 @@ local tips and practical safety advice.
 
 Suggest practical ways to save money.
 
-CONTENT RULES
+CONTENT AND FORMATTING RULES:
 
-Do not use emojis, hyphens or dash style bullets.
+Do not use emojis.
+Do not use hyphens or dash characters.
+Do not use dash style bullet points.
 Use numbered lists and clear headings.
-Use natural, professional and destination specific language.
-Avoid generic introductions.
+Use natural and professional language.
+Avoid generic AI style introductions.
+Make every section relevant to the destination.
 Clearly label all prices as estimates.
 Do not invent live hotel prices or booking availability.
 Do not claim to have checked real time weather or bookings.
@@ -706,7 +780,7 @@ Keep the itinerary detailed but easy to understand.
                 "content": (
                     "You are an experienced travel consultant. "
                     "Create personalized, practical and naturally "
-                    "written itineraries."
+                    "written travel itineraries."
                 )
             },
             {
@@ -719,9 +793,9 @@ Keep the itinerary detailed but easy to understand.
         temperature=0.6
     )
 
-    return clean_generated_text(
-        response.choices[0].message.content
-    )
+    result = response.choices[0].message.content
+
+    return clean_generated_text(result)
 
 
 # =====================================================
@@ -803,22 +877,24 @@ if submit:
 
 
 # =====================================================
-# 9. DISPLAY RESULTS
+# 9. DISPLAY TRAVEL RESULTS
 # =====================================================
 
 if st.session_state.journey_result:
 
     details = st.session_state.journey_details
 
-    st.markdown("---")
+    st.divider()
 
     st.markdown("""
     <div class="section-title">Your travel itinerary</div>
 
     <div class="section-description">
-    Your journey, thoughtfully organized in one place.
+    Your personalized journey, organized in one place.
     </div>
     """, unsafe_allow_html=True)
+
+    # Summary information
 
     with st.container(border=True):
 
@@ -857,6 +933,8 @@ if st.session_state.journey_result:
                 details["travel_style"]
             )
 
+    # Full itinerary
+
     with st.container(border=True):
 
         st.markdown("### Your complete travel plan")
@@ -864,6 +942,8 @@ if st.session_state.journey_result:
         st.markdown(
             st.session_state.journey_result
         )
+
+    # Download
 
     st.download_button(
         label="Download travel itinerary",
@@ -877,6 +957,8 @@ if st.session_state.journey_result:
 # =====================================================
 # 10. FOOTER
 # =====================================================
+
+st.divider()
 
 st.markdown("""
 <div class="footer">
