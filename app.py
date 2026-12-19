@@ -21,7 +21,7 @@ load_dotenv()
 
 st.set_page_config(
     page_title="Musafirly | AI Smart Journey Assistant",
-    page_icon=None,
+    page_icon="logo.webp",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -304,7 +304,7 @@ def show_header():
             st.markdown(
                     """
                     <div style="
-                        font-size: 18px;
+                        font-size: 23px;
                         font-weight: 800;
                         color: #123b35;
                         letter-spacing: 0.5px;
