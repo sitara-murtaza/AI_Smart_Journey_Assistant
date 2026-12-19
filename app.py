@@ -304,7 +304,7 @@ def show_header():
             st.markdown(
                     """
                     <div style="
-                        font-size: 23px;
+                        font-size: 40px;
                         font-weight: 800;
                         color: #123b35;
                         letter-spacing: 0.5px;
