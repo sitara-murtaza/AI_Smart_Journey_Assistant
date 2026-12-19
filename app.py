@@ -17,7 +17,7 @@ load_dotenv()
 
 st.set_page_config(
     page_title="Musafirly | AI Smart Journey Assistant",
-    page_icon="🧭",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -283,7 +283,7 @@ div[data-baseweb="select"] > div {
 
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: #F7F6EF !important;
-    background-color: #F7F6EF !important;
+    background-color: #2F7656 !important;
 
     border: 1px solid #D8DFD2 !important;
     border-radius: 16px !important;
@@ -299,7 +299,7 @@ div[data-baseweb="select"] > div {
 /* Solid inner backgrounds */
 
 [data-testid="stVerticalBlockBorderWrapper"] > div {
-    background-color: #F7F6EF !important;
+    background-color: #2F7656 !important;
 }
 
 /* OUTPUT HEADINGS */
