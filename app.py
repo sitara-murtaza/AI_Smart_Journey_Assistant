@@ -824,87 +824,434 @@ def show_planner():
         </div>
         """)
 
-
-# ==========================================
-# PDF GENERATION
-# ==========================================
-
 def generate_pdf(content, departure, destination):
+
+    import re
+    import io
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import (
+        SimpleDocTemplate,
+        Paragraph,
+        Spacer,
+        Table,
+        TableStyle,
+        HRFlowable
+    )
+    from reportlab.lib.styles import (
+        getSampleStyleSheet,
+        ParagraphStyle
+    )
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
 
     buffer = io.BytesIO()
 
-    document = SimpleDocTemplate(
+    doc = SimpleDocTemplate(
         buffer,
         pagesize=A4,
-        rightMargin=45,
-        leftMargin=45,
+        rightMargin=42,
+        leftMargin=42,
         topMargin=45,
         bottomMargin=45
     )
 
+    green = colors.HexColor("#174E43")
+    gold = colors.HexColor("#D49A55")
+    light = colors.HexColor("#F2F6F4")
+
     styles = getSampleStyleSheet()
 
-    title_style = ParagraphStyle(
-        "TravelTitle",
+    styles.add(ParagraphStyle(
+        name="Brand",
         parent=styles["Title"],
-        fontSize=22,
-        textColor=colors.HexColor("#174e43"),
-        spaceAfter=15
-    )
+        fontName="Helvetica-Bold",
+        fontSize=25,
+        textColor=green,
+        alignment=TA_CENTER,
+        spaceAfter=5
+    ))
 
-    body_style = ParagraphStyle(
-        "TravelBody",
+    styles.add(ParagraphStyle(
+        name="Subtitle",
+        parent=styles["Normal"],
+        fontSize=11,
+        textColor=colors.HexColor("#64748B"),
+        alignment=TA_CENTER,
+        spaceAfter=20
+    ))
+
+    styles.add(ParagraphStyle(
+        name="Section",
+        parent=styles["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=14,
+        textColor=green,
+        spaceBefore=16,
+        spaceAfter=9,
+        keepWithNext=True
+    ))
+
+    styles.add(ParagraphStyle(
+        name="Subheading",
+        parent=styles["Heading3"],
+        fontSize=11,
+        textColor=green,
+        spaceBefore=9,
+        spaceAfter=5,
+        keepWithNext=True
+    ))
+
+    styles.add(ParagraphStyle(
+        name="BodyCustom",
         parent=styles["BodyText"],
-        fontSize=10,
-        leading=16,
-        spaceAfter=10
-    )
+        fontSize=9,
+        leading=14,
+        textColor=colors.HexColor("#333333"),
+        spaceAfter=7
+    ))
 
-    story = [
-        Paragraph("MUSAFIRLY", title_style),
-        Paragraph(
-            f"Travel Plan: {escape(departure)} to {escape(destination)}",
-            styles["Heading2"]
-        ),
-        Spacer(1, 15)
-    ]
+    styles.add(ParagraphStyle(
+        name="BulletCustom",
+        parent=styles["BodyText"],
+        fontSize=9,
+        leading=14,
+        leftIndent=15,
+        firstLineIndent=-9,
+        spaceAfter=5
+    ))
 
-    for line in content.split("\n"):
+    styles.add(ParagraphStyle(
+        name="TableCustom",
+        parent=styles["BodyText"],
+        fontSize=7.5,
+        leading=10,
+        textColor=colors.HexColor("#333333")
+    ))
 
-        line = line.strip()
+    def clean_text(text):
+
+        replacements = {
+            "\u25a0": "-",
+            "\u2011": "-",
+            "\u2013": "-",
+            "\u2014": "-",
+            "\u2192": " to ",
+            "\u2194": " to ",
+            "\u2248": "approximately ",
+            "\u00b0": " degrees ",
+            "\u2022": "-",
+            "\u00a0": " "
+        }
+
+        for old, new in replacements.items():
+            text = text.replace(old, new)
+
+        return text
+
+    def format_inline(text):
+
+        text = clean_text(text)
+
+        text = escape(text)
+
+        text = re.sub(
+            r'\*\*(.*?)\*\*',
+            r'<b>\1</b>',
+            text
+        )
+
+        text = re.sub(
+            r'(?<!\*)\*([^*]+)\*(?!\*)',
+            r'<i>\1</i>',
+            text
+        )
+
+        text = re.sub(
+            r'`(.*?)`',
+            r'<font name="Courier">\1</font>',
+            text
+        )
+
+        return text
+
+    story = []
+
+    # BRAND HEADER
+
+    story.append(Paragraph("MUSAFIRLY", styles["Brand"]))
+
+    story.append(Paragraph(
+        "Discover More. Travel Better.",
+        styles["Subtitle"]
+    ))
+
+    story.append(HRFlowable(
+        width="100%",
+        thickness=1.5,
+        color=gold,
+        spaceAfter=18
+    ))
+
+    story.append(Paragraph(
+        "Travel Plan",
+        styles["Section"]
+    ))
+
+    story.append(Paragraph(
+        f"<b>From:</b> {escape(clean_text(departure))}<br/>"
+        f"<b>Destination:</b> {escape(clean_text(destination))}",
+        styles["BodyCustom"]
+    ))
+
+    story.append(Spacer(1, 12))
+
+    # REMOVE DUPLICATE TITLE IF PRESENT
+
+    lines = content.splitlines()
+
+    if lines and "travel itinerary" in lines[0].lower():
+        lines = lines[1:]
+
+    # PARSE MARKDOWN TABLES
+
+    def is_table_line(line):
+
+        return (
+            "|" in line and
+            line.strip().startswith("|")
+        )
+
+    def parse_table(table_lines):
+
+        data = []
+
+        for line in table_lines:
+
+            cells = [
+                cell.strip()
+                for cell in line.strip().strip("|").split("|")
+            ]
+
+            if all(
+                re.fullmatch(r'[-:\s]+', cell or "-")
+                for cell in cells
+            ):
+                continue
+
+            data.append([
+                Paragraph(
+                    format_inline(cell),
+                    styles["TableCustom"]
+                )
+                for cell in cells
+            ])
+
+        if not data:
+            return
+
+        columns = max(len(row) for row in data)
+
+        for row in data:
+            while len(row) < columns:
+                row.append(
+                    Paragraph("", styles["TableCustom"])
+                )
+
+        available_width = A4[0] - 84
+
+        table = Table(
+            data,
+            colWidths=[available_width / columns] * columns,
+            repeatRows=1,
+            hAlign="LEFT"
+        )
+
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), green),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("BACKGROUND", (0, 1), (-1, -1), light),
+            ("GRID", (0, 0), (-1, -1), 0.4,
+             colors.HexColor("#DCE5E1")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7)
+        ]))
+
+        story.append(table)
+        story.append(Spacer(1, 10))
+
+    # PROCESS CONTENT
+
+    i = 0
+
+    while i < len(lines):
+
+        line = lines[i].strip()
 
         if not line:
-            story.append(Spacer(1, 7))
+            i += 1
+            continue
 
-        elif line.startswith("#"):
-            heading = line.lstrip("#").strip()
+        # TABLE
 
-            story.append(
-                Paragraph(escape(heading), styles["Heading2"])
+        if is_table_line(line):
+
+            table_lines = []
+
+            while i < len(lines) and is_table_line(
+                lines[i].strip()
+            ):
+                table_lines.append(lines[i].strip())
+                i += 1
+
+            parse_table(table_lines)
+            continue
+
+        # HORIZONTAL LINE
+
+        if line in ("---", "***", "___"):
+
+            story.append(HRFlowable(
+                width="100%",
+                thickness=0.5,
+                color=colors.HexColor("#DCE5E1"),
+                spaceBefore=7,
+                spaceAfter=7
+            ))
+
+            i += 1
+            continue
+
+        # HEADINGS
+
+        heading_match = re.match(
+            r'^(#{1,3})\s*(.*)',
+            line
+        )
+
+        if heading_match:
+
+            level = len(heading_match.group(1))
+            heading = heading_match.group(2)
+
+            style = (
+                styles["Section"]
+                if level <= 2
+                else styles["Subheading"]
             )
 
-        elif line.startswith("**") and line.endswith("**"):
-            heading = line.strip("*").strip()
+            story.append(Paragraph(
+                format_inline(heading),
+                style
+            ))
 
-            story.append(
-                Paragraph(escape(heading), styles["Heading3"])
-            )
+            i += 1
+            continue
 
-        else:
-            story.append(
-                Paragraph(escape(line), body_style)
-            )
+        # BLOCKQUOTES
+
+        if line.startswith(">"):
+
+            quote = line.lstrip(">").strip()
+
+            story.append(Paragraph(
+                "<i>" + format_inline(quote) + "</i>",
+                styles["BodyCustom"]
+            ))
+
+            i += 1
+            continue
+
+        # BULLET LISTS
+
+        if line.startswith(("- ", "* ")):
+
+            bullet = line[2:].strip()
+
+            story.append(Paragraph(
+                "&bull; " + format_inline(bullet),
+                styles["BulletCustom"]
+            ))
+
+            i += 1
+            continue
+
+        # NUMBERED LISTS
+
+        number_match = re.match(r'^(\d+)\.\s+(.*)', line)
+
+        if number_match:
+
+            number = number_match.group(1)
+            text = number_match.group(2)
+
+            story.append(Paragraph(
+                f"<b>{number}.</b> " + format_inline(text),
+                styles["BulletCustom"]
+            ))
+
+            i += 1
+            continue
+
+        # NORMAL PARAGRAPHS
+
+        story.append(Paragraph(
+            format_inline(line),
+            styles["BodyCustom"]
+        ))
+
+        i += 1
+
+    # FOOTER
 
     story.append(Spacer(1, 20))
 
-    story.append(
-        Paragraph(
-            "Created with Musafirly - Discover More. Travel Better.",
-            styles["Italic"]
-        )
-    )
+    story.append(HRFlowable(
+        width="100%",
+        thickness=1,
+        color=gold
+    ))
 
-    document.build(story)
+    story.append(Spacer(1, 10))
+
+    story.append(Paragraph(
+        "Created with <b>MUSAFIRLY</b> - Discover More. Travel Better.",
+        ParagraphStyle(
+            "FooterCustom",
+            parent=styles["Normal"],
+            fontSize=8,
+            textColor=green,
+            alignment=TA_CENTER
+        )
+    ))
+
+    # PAGE NUMBERS
+
+    def add_page_number(canvas, document):
+
+        canvas.saveState()
+
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(colors.HexColor("#64748B"))
+
+        canvas.drawCentredString(
+            A4[0] / 2,
+            25,
+            f"Page {document.page}"
+        )
+
+        canvas.restoreState()
+
+    doc.build(
+        story,
+        onFirstPage=add_page_number,
+        onLaterPages=add_page_number
+    )
 
     buffer.seek(0)
 
