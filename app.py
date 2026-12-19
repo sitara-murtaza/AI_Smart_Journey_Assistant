@@ -410,7 +410,7 @@ def show_home():
 
     st.html("""
     <div class="section-title">
-        Why Travel With Musafirly?
+        Why Plan Your Journey With Musafirly?
     </div>
 
     <div class="section-subtitle">
