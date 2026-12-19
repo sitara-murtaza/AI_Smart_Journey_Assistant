@@ -1,4 +1,3 @@
-
 import os
 import io
 from datetime import date, timedelta
@@ -94,7 +93,7 @@ for key, value in defaults.items():
 
 
 # ==================================================
-# CUSTOM CSS USING ST.HTML
+# CUSTOM CSS
 # ==================================================
 
 st.html("""
@@ -290,7 +289,7 @@ def show_header():
             use_container_width=True
         ):
 
-            st.session_state.page = "planner"
+            st.session_state.page = "explore"
             st.session_state.travel_result = ""
 
             st.rerun()
@@ -362,7 +361,7 @@ def show_destinations():
                     use_container_width=True
                 ):
 
-                    select_destination(city)
+                    select_destination(f"{city}, {country}")
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -469,63 +468,110 @@ def show_explore_page():
     </div>
 
     <div class="section-subtitle">
-        Find your next adventure anywhere in the world.
+        Search for any city or country around the world,
+        or choose one of our popular destinations.
     </div>
     """)
 
     search = st.text_input(
         "Search a destination",
-        placeholder="Enter a city or country..."
+        placeholder="Enter any city or country, e.g. Lahore, Pakistan...",
+        key="destination_search"
     )
 
-    st.markdown("### Popular destinations")
-
-    for destination in POPULAR_DESTINATIONS:
-
-        city = destination["city"]
-        country = destination["country"]
-
-        if search and search.lower() not in (
-            city + " " + country
-        ).lower():
-
-            continue
-
-        col1, col2 = st.columns([4, 1])
-
-        with col1:
-            st.markdown(f"**{city}, {country}**")
-
-        with col2:
-
-            if st.button(
-                "Select",
-                key=f"explore_{city}"
-            ):
-
-                select_destination(city)
-
-    st.markdown("---")
-
-    st.markdown("### Can't find your destination?")
-
-    custom_destination = st.text_input(
-        "Enter any city or country",
-        placeholder="e.g. London, United Kingdom"
-    )
+    if search.strip():
+        st.caption(f"Your destination: {search.strip()}")
 
     if st.button(
         "Plan This Destination",
+        use_container_width=True,
+        key="plan_searched_destination"
+    ):
+
+        if search.strip():
+            select_destination(search.strip())
+
+        else:
+            st.warning("Please enter a city or country first.")
+
+    st.markdown("### Popular Destinations")
+
+    filtered_destinations = POPULAR_DESTINATIONS
+
+    if search.strip():
+
+        filtered_destinations = [
+            destination
+            for destination in POPULAR_DESTINATIONS
+            if search.strip().lower() in (
+                destination["city"] + " " + destination["country"]
+            ).lower()
+        ]
+
+        if not filtered_destinations:
+
+            st.info(
+                "No matching popular destination found. "
+                "You can still plan your trip using the "
+                "destination you entered above."
+            )
+
+    if filtered_destinations:
+
+        for row in range(0, len(filtered_destinations), 4):
+
+            cols = st.columns(4)
+
+            for col_index, col in enumerate(cols):
+
+                destination_index = row + col_index
+
+                if destination_index >= len(filtered_destinations):
+                    break
+
+                destination = filtered_destinations[destination_index]
+
+                city = destination["city"]
+                country = destination["country"]
+
+                image_url = (
+                    f"https://images.unsplash.com/"
+                    f"{destination['image']}"
+                    "?auto=format&fit=crop&w=700&q=80"
+                )
+
+                with col:
+
+                    st.html(f"""
+                    <div class="destination-card">
+
+                        <img src="{image_url}">
+
+                        <div class="destination-info">
+                            <h3>{city}</h3>
+                            <p>{country}</p>
+                        </div>
+
+                    </div>
+                    """)
+
+                    if st.button(
+                        f"Explore {city}",
+                        key=f"explore_{city}",
+                        use_container_width=True
+                    ):
+
+                        select_destination(f"{city}, {country}")
+
+    st.markdown("---")
+
+    if st.button(
+        "Back to Home",
         use_container_width=True
     ):
 
-        if custom_destination.strip():
-
-            select_destination(custom_destination.strip())
-
-        else:
-
-            st.warning("Please enter a destination.")
+        st.session_state.page = "home"
+        st.rerun()
 
 
 # ==================================================
