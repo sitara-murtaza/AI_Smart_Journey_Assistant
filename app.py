@@ -1,1040 +1,785 @@
 
-import json
-from datetime import date, timedelta
-
+import os
 import streamlit as st
+from groq import Groq
+from dotenv import load_dotenv
+from datetime import date
 
-from config.settings import settings
-from agents.orchestrator import LeadOrchestrator
-from services.weather_service import get_weather
-from services.maps_service import geocode
-from utils.validators import validate_trip_input
-from utils.storage import save_trip, list_saved_trips, load_trip
-from utils.pdf_generator import create_trip_pdf
+# --------------------------------
+# 1. Load Environment Variables
+# --------------------------------
 
+load_dotenv()
 
 st.set_page_config(
-    page_title="Musafirly | AI Smart Journey Assistant",
-    page_icon=None,
+    page_title="AI Smart Journey Assistant",
+    page_icon="🌍",
     layout="wide"
 )
 
+# --------------------------------
+# 2. Custom Styling
+# --------------------------------
+
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
-html, body, [class*="css"] {
-    font-family: 'DM Sans', sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+.stApp {
+    background-color: #FFFFFF;
 }
 
 .block-container {
+    max-width: 1250px;
     padding-top: 1rem;
-    max-width: 1240px;
+    padding-bottom: 3rem;
 }
 
-header[data-testid="stHeader"] {
-    background: rgba(255,255,255,0);
+/* Hide Streamlit Header */
+
+header {
+    visibility: hidden;
+    height: 0px;
 }
 
-.brand {
-    font-size: 1.35rem;
-    font-weight: 800;
-    letter-spacing: -.8px;
-    color: #17251f;
-}
+/* Navigation */
 
-.navline {
+.navbar {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: .2rem 0 1rem;
-    border-bottom: 1px solid #eee;
+    align-items: center;
+    padding: 10px 5px 22px 5px;
 }
 
-.navlinks {
-    font-size: .82rem;
-    color: #68716d;
-    word-spacing: 18px;
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #173F36;
+    letter-spacing: 1px;
 }
+
+.nav-links {
+    display: flex;
+    gap: 35px;
+    font-size: 13px;
+    color: #333333;
+}
+
+.nav-links span {
+    cursor: pointer;
+}
+
+/* Hero Section */
 
 .hero {
-    height: 360px;
-    border-radius: 16px;
-    background:
-    linear-gradient(90deg, rgba(7,20,17,.55), rgba(7,20,17,.12)),
-    url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=85')
-    center 48% / cover;
+    height: 450px;
+    border-radius: 13px;
+    background-image:
+    linear-gradient(
+        90deg,
+        rgba(0,0,0,0.50),
+        rgba(0,0,0,0.05)
+    ),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600");
 
+    background-size: cover;
+    background-position: center;
     display: flex;
     align-items: flex-end;
-    padding: 34px;
+    justify-content: space-between;
+    padding: 45px;
     color: white;
-    margin: 14px 0 34px;
+    margin-bottom: 55px;
 }
 
 .hero h1 {
-    font-size: clamp(2rem, 4vw, 3.2rem);
-    line-height: 1.06;
-    max-width: 620px;
+    font-size: 43px;
+    line-height: 1.18;
     font-weight: 600;
-    letter-spacing: -1.8px;
-    margin: 0;
+    max-width: 650px;
+    color: white;
 }
 
-.hero p {
-    font-size: .95rem;
-    max-width: 330px;
-    margin: 0 0 6px auto;
-    color: #f4f6f4;
+.hero-right {
+    max-width: 240px;
+    padding-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: white;
 }
 
-.section-title {
-    font-size: 1.65rem;
-    line-height: 1.25;
-    letter-spacing: -.7px;
-    color: #1c2923;
+.hero-right p {
+    color: white;
+}
+
+.hero-button {
+    background: white;
+    color: #173F36;
+    padding: 11px 20px;
+    border-radius: 5px;
+    display: inline-block;
+    font-size: 12px;
     font-weight: 600;
+    margin-top: 8px;
 }
 
-.muted {
-    color: #78827d;
-    font-size: .88rem;
+/* Section Heading */
+
+.section-heading {
+    font-size: 30px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: #202020;
 }
+
+.section-description {
+    color: #858585;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Service Cards */
 
 .service-card {
-    padding: 13px 2px 8px;
-    border-top: 1px solid #e8ebe8;
+    padding: 12px 5px 25px 5px;
 }
 
 .service-icon {
-    font-size: 1.4rem;
-    margin-bottom: 12px;
+    font-size: 26px;
+    margin-bottom: 13px;
 }
 
-.service-title {
-    font-weight: 700;
-    color: #25332d;
-    font-size: .95rem;
-}
-
-.service-desc {
-    font-size: .78rem;
-    color: #89918d;
-    line-height: 1.5;
-}
-
-.stButton > button {
-    border-radius: 8px;
-    border: 1px solid #20382c;
-    background: #20382c;
-    color: white;
-    padding: .55rem 1rem;
-}
-
-.stButton > button:hover {
-    background: #315341;
-    color: white;
-    border-color: #315341;
-}
-
-div[data-testid="stMetric"] {
-    background: #f6f8f5;
-    padding: 14px;
-    border-radius: 12px;
-    border: 1px solid #edf0ed;
-}
-
-div[data-testid="stTabs"] button {
+.service-card h4 {
+    font-size: 16px;
     font-weight: 600;
+    color: #222222;
 }
+
+.service-card p {
+    font-size: 11px;
+    color: #858585;
+    line-height: 1.7;
+}
+
+/* Destination Section */
+
+.destination-section {
+    background: #F8F9F8;
+    padding: 40px 30px;
+    border-radius: 12px;
+    margin-top: 35px;
+    margin-bottom: 50px;
+}
+
+.destination-title {
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #202020;
+}
+
+.destination-description {
+    color: #888888;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.destination-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.destination-small {
+    width: 100%;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.destination-name {
+    font-size: 17px;
+    font-weight: 600;
+    color: #222222;
+}
+
+.destination-info {
+    color: #888888;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Travel Form */
+
+.form-heading {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 600;
+    color: #173F36;
+    margin-bottom: 5px;
+}
+
+.form-subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #858585;
+    margin-bottom: 30px;
+}
+
+div[data-testid="stForm"] {
+    background: #FAFBFA;
+    border: 1px solid #E8EDEA;
+    border-radius: 15px;
+    padding: 30px;
+}
+
+label {
+    color: #333333 !important;
+    font-weight: 500 !important;
+}
+
+.stTextInput input,
+.stNumberInput input,
+.stDateInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] {
+    border-radius: 7px !important;
+    border-color: #DCE4DF !important;
+}
+
+.stButton > button,
+.stFormSubmitButton > button {
+    background-color: #173F36;
+    color: white;
+    border-radius: 7px;
+    border: none;
+    height: 48px;
+    font-weight: 600;
+    width: 100%;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #245D4C;
+    color: white;
+}
+
+/* Footer */
+
+.footer {
+    text-align: center;
+    color: #888888;
+    font-size: 12px;
+    padding: 25px;
+    margin-top: 40px;
+    border-top: 1px solid #EEEEEE;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
-# Navigation
+# --------------------------------
+# 3. Website Navigation
+# --------------------------------
+
 st.markdown("""
-<div class="navline">
-    <div class="brand">MUSAFIRLY.</div>
+<div class="navbar">
 
-    <div class="navlinks">
-        Discover&nbsp;&nbsp;
-        Plan a trip&nbsp;&nbsp;
-        My journeys&nbsp;&nbsp;
-        About
+    <div class="logo">
+        SCAPIA
     </div>
 
-    <div style="font-size:.8rem;color:#64716a">
-        EN
+    <div class="nav-links">
+        <span>Home</span>
+        <span>About Us</span>
+        <span>Trip</span>
+        <span>Contact</span>
     </div>
-</div>
 
-<div class="hero">
-    <h1>
-        Let's explore<br>
-        destinations you've<br>
-        only imagined.
-    </h1>
+    <div style="font-size:13px;color:#333;">
+        🌐 EN
+    </div>
 
-    <p>
-        Explore new horizons, experience new cultures,
-        and create lasting memories.
-    </p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# Introduction
-left, right = st.columns([1.25, .75], vertical_alignment="center")
+# --------------------------------
+# 4. Hero Section
+# --------------------------------
 
-with left:
-    st.markdown("""
-    <div class="section-title">
-        Step into your gateway<br>
-        to smooth, stress-free,<br>
-        and seamless travel
+st.markdown("""
+<div class="hero">
+
+    <div>
+        <h1>
+            Let's Explore<br>
+            Destinations You've<br>
+            Only Imagined.
+        </h1>
     </div>
-    """, unsafe_allow_html=True)
 
-with right:
-    st.markdown("""
-    <p class="muted">
-        Thoughtful planning, practical budgets,
-        and personalized experiences — all in one place.
-    </p>
-    """, unsafe_allow_html=True)
+    <div class="hero-right">
+
+        <p>
+            Explore new horizons,<br>
+            experience new cultures, and<br>
+            create lasting memories.
+        </p>
+
+        <div class="hero-button">
+            Plan Your Trip
+        </div>
+
+    </div>
+
+</div>
+""", unsafe_allow_html=True)
 
 
-# Services
-services = st.columns(4)
+# --------------------------------
+# 5. Travel Services Section
+# --------------------------------
 
-service_data = [
-    (
-        "01",
-        "Trip Planning",
-        "A day-wise itinerary shaped around your interests."
-    ),
-    (
-        "02",
-        "Budget Guidance",
-        "Understand your costs and keep spending on track."
-    ),
-    (
-        "03",
-        "Smart Discovery",
-        "Explore attractions and useful destination insights."
-    ),
-    (
-        "04",
-        "Travel Preparation",
-        "Get organized with a practical travel checklist."
-    )
+st.markdown("""
+<div style="display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:25px;">
+
+    <div class="section-heading">
+        Step Into Your Gateway<br>
+        To Smooth, Stress-Free,<br>
+        And Seamless Travel
+    </div>
+
+    <div class="section-description">
+        Experience a world of convenience and<br>
+        adventure with our trusted services.
+    </div>
+
+</div>
+""", unsafe_allow_html=True)
+
+
+col1, col2, col3, col4 = st.columns(4)
+
+services = [
+    ("Flight Booking",
+     "Find the best routes and prices with ease for your next adventure."),
+
+    ("Hotel Reservation",
+     "Stay at handpicked hotels that blend comfort with exceptional hospitality."),
+
+    ("Tailored Tours",
+     "Personalized travel experiences designed to match your unique style."),
+
+    ("Visa Assistance",
+     "Hassle-free visa processing to open doors to your destinations.")
 ]
 
-for col, (number, title, description) in zip(services, service_data):
+for col, service in zip([col1, col2, col3, col4], services):
+
     with col:
+
         st.markdown(f"""
         <div class="service-card">
-            <div class="service-icon">{number}</div>
-            <div class="service-title">{title}</div>
-            <div class="service-desc">{description}</div>
+
+            <div class="service-icon">
+                {service[0]}
+            </div>
+
+            <h4>{service[1]}</h4>
+
+            <p>{service[2]}</p>
+
         </div>
         """, unsafe_allow_html=True)
 
 
-st.markdown("---")
+# --------------------------------
+# 6. Discover Destinations Section
+# --------------------------------
 
 st.markdown("""
-<div class="section-title">
-    Discover your next journey
-</div>
+<div class="destination-section">
 
-<div class="muted">
-    Tell Musafirly what you have in mind.
-    Our travel agents will bring the details together.
+    <div style="display:flex;
+                gap:30px;
+                align-items:center;
+                flex-wrap:wrap;">
+
+        <div style="flex:1;min-width:180px;">
+
+            <div class="destination-title">
+                Discover Our<br>
+                Handpicked<br>
+                Destinations
+            </div>
+
+            <p class="destination-description">
+                Experience a world of convenience
+                and adventure with our travel
+                recommendations.
+            </p>
+
+        </div>
+
+        <div style="flex:1.2;min-width:200px;">
+
+            <img class="destination-image"
+            src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=700">
+
+        </div>
+
+        <div style="flex:1;min-width:180px;">
+
+            <div class="destination-name">
+                Bali, Indonesia
+            </div>
+
+            <p class="destination-info">
+                Soak up the tropical beauty of Bali,
+                where stunning beaches meet vibrant
+                culture and lush landscapes.
+            </p>
+
+            <img class="destination-small"
+            src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=700">
+
+        </div>
+
+    </div>
+
 </div>
 """, unsafe_allow_html=True)
 
-st.write("")
+
+# --------------------------------
+# 7. Groq API Configuration
+# --------------------------------
+
+GROQ_MODEL = "openai/gpt-oss-20b"
+
+api_key = os.getenv("GROQ_API_KEY")
+
+# Also support Streamlit Cloud secrets
+
+if not api_key:
+
+    try:
+        api_key = st.secrets["GROQ_API_KEY"]
+
+    except (KeyError, FileNotFoundError):
+        api_key = None
 
 
-# Application tabs
-tabs = st.tabs([
-    "Plan Your Trip",
-    "My Itinerary",
-    "Budget Analysis",
-    "Destination Research",
-    "Alternatives",
-    "Map and Weather",
-    "Travel Checklist",
-    "AI Travel Chat"
-])
+# --------------------------------
+# 8. User Input Form
+# --------------------------------
+
+st.markdown("""
+<div class="form-heading">
+    Plan Your Perfect Journey
+</div>
+
+<div class="form-subtitle">
+    Tell us about your travel preferences and let AI
+    create a personalized travel experience for you.
+</div>
+""", unsafe_allow_html=True)
 
 
-# --------------------------------------------------
-# TAB 1: TRIP PLANNER
-# --------------------------------------------------
+with st.form("journey_form"):
 
-with tabs[0]:
+    col1, col2 = st.columns(2)
 
-    st.subheader("Create Your Personalized Journey")
+    with col1:
 
-    with st.form("trip_form"):
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-
-            origin = st.text_input(
-                "Starting Location",
-                placeholder="e.g. Lahore, Pakistan"
-            )
-
-            destination = st.text_input(
-                "Destination",
-                placeholder="e.g. Hunza, Pakistan"
-            )
-
-            start_date = st.date_input(
-                "Travel Start Date",
-                value=date.today() + timedelta(days=14),
-                min_value=date.today()
-            )
-
-            end_date = st.date_input(
-                "Travel End Date",
-                value=date.today() + timedelta(days=18),
-                min_value=date.today()
-            )
-
-            travelers = st.number_input(
-                "Number of Travelers",
-                min_value=1,
-                max_value=30,
-                value=2
-            )
-
-            budget = st.number_input(
-                "Total Trip Budget",
-                min_value=1.0,
-                value=150000.0,
-                step=5000.0
-            )
-
-            currency = st.selectbox(
-                "Currency",
-                ["PKR", "USD", "EUR", "GBP", "INR", "AED"]
-            )
-
-        with col2:
-
-            style = st.selectbox(
-                "Travel Style",
-                [
-                    "budget",
-                    "standard",
-                    "luxury",
-                    "adventure",
-                    "family",
-                    "cultural",
-                    "relaxing"
-                ]
-            )
-
-            transport = st.selectbox(
-                "Preferred Transportation",
-                [
-                    "No preference",
-                    "Car",
-                    "Bus",
-                    "Train",
-                    "Flight",
-                    "Public transport"
-                ]
-            )
-
-            accommodation = st.selectbox(
-                "Accommodation Preference",
-                [
-                    "No preference",
-                    "Hotel",
-                    "Guesthouse",
-                    "Hostel",
-                    "Resort",
-                    "Apartment"
-                ]
-            )
-
-            interests = st.text_input(
-                "Interests and Activities",
-                placeholder="Nature, food, history, hiking..."
-            )
-
-            dietary = st.text_input(
-                "Dietary or Accessibility Preferences",
-                placeholder="Vegetarian, wheelchair access..."
-            )
-
-            additional = st.text_area(
-                "Additional Requirements",
-                placeholder="Anything else your travel assistant should know?"
-            )
-
-        submitted = st.form_submit_button(
-            "Build My Journey",
-            use_container_width=True
+        origin = st.text_input(
+            "Starting Location",
+            placeholder="e.g. Faisalabad, Pakistan"
         )
 
-    if submitted:
-
-        trip = {
-            "origin": origin,
-            "destination": destination,
-            "start_date": str(start_date),
-            "end_date": str(end_date),
-            "travelers": int(travelers),
-            "budget": float(budget),
-            "currency": currency,
-            "travel_style": style,
-            "transportation": transport,
-            "accommodation": accommodation,
-            "interests": interests,
-            "dietary_accessibility": dietary,
-            "additional_requirements": additional
-        }
-
-        errors = validate_trip_input(trip)
-
-        if errors:
-
-            for error in errors:
-                st.error(error)
-
-        elif not settings.groq_api_key:
-
-            st.error(
-                "Groq API key is missing. "
-                "Add GROQ_API_KEY to your .env file or Streamlit Secrets."
-            )
-
-        else:
-
-            progress = st.progress(
-                0,
-                text="Preparing your travel plan..."
-            )
-
-            status = st.empty()
-
-            try:
-
-                orchestrator = LeadOrchestrator()
-
-                def update(name, index):
-
-                    progress.progress(
-                        index / 7,
-                        text=f"Working: {name}"
-                    )
-
-                    status.info(
-                        f"Agent {index}/7: {name}"
-                    )
-
-                result = orchestrator.create_plan(
-                    trip,
-                    progress_callback=update
-                )
-
-                st.session_state["trip_result"] = result
-                st.session_state["trip_input"] = trip
-
-                trip_id = save_trip(result, trip)
-
-                progress.progress(
-                    1.0,
-                    text="Your journey is ready."
-                )
-
-                status.success(
-                    f"Plan created and saved locally. ID: {trip_id}"
-                )
-
-            except Exception as exc:
-
-                st.error(
-                    f"Planning could not be completed: {exc}"
-                )
-
-
-# --------------------------------------------------
-# TAB 2: MY ITINERARY
-# --------------------------------------------------
-
-with tabs[1]:
-
-    result = st.session_state.get("trip_result")
-
-    if result:
-
-        final = result.get("final_plan", {})
-
-        st.subheader(
-            final.get(
-                "trip_title",
-                "Your Travel Itinerary"
-            )
+        destination = st.text_input(
+            "Destination",
+            placeholder="e.g. Hunza, Pakistan"
         )
 
-        st.markdown(
-            final.get("overview", "")
+        start_date = st.date_input(
+            "Travel Start Date",
+            value=date.today()
         )
 
-        for day in final.get("itinerary", []):
-
-            with st.expander(
-                f"Day {day.get('day', '?')} | "
-                f"{day.get('date', '')} | "
-                f"{day.get('theme', 'Explore')}",
-                expanded=True
-            ):
-
-                for item in day.get("activities", []):
-
-                    st.markdown(
-                        f"**{item.get('time', 'Flexible')} — "
-                        f"{item.get('activity', 'Activity')}**"
-                    )
-
-                    st.write(
-                        item.get("details", "")
-                    )
-
-                    if item.get("location"):
-                        st.caption(
-                            f"Location: {item['location']}"
-                        )
-
-                if day.get("notes"):
-                    st.info(day["notes"])
-
-        st.markdown("### Planning Assumptions")
-
-        for assumption in final.get("assumptions", []):
-            st.write(f"- {assumption}")
-
-        st.markdown("### Individual Agent Reports")
-
-        for name, report in result.get(
-            "agent_reports", {}
-        ).items():
-
-            with st.expander(
-                name.replace("_", " ").title()
-            ):
-
-                st.json(report)
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-
-            st.download_button(
-                "Download JSON",
-                json.dumps(
-                    result,
-                    indent=2,
-                    ensure_ascii=False
-                ),
-                "musafirly_trip.json",
-                "application/json"
-            )
-
-        with col2:
-
-            pdf = create_trip_pdf(result)
-
-            st.download_button(
-                "Download PDF",
-                pdf,
-                "musafirly_trip.pdf",
-                "application/pdf"
-            )
-
-        with col3:
-
-            if st.button("Regenerate Itinerary"):
-
-                st.session_state.pop(
-                    "trip_result",
-                    None
-                )
-
-                st.info(
-                    "Update your preferences and generate the trip again."
-                )
-
-    else:
-
-        st.info(
-            "Your itinerary will appear here after you generate a trip."
+        duration = st.slider(
+            "Number of Travel Days",
+            min_value=1,
+            max_value=30,
+            value=5
         )
 
-        saved = list_saved_trips()
+    with col2:
 
-        if saved:
-
-            st.markdown("### Previously Saved Trips")
-
-            for item in saved:
-
-                if st.button(
-                    f"Open {item['destination']} | {item['saved_at']}",
-                    key=item["id"]
-                ):
-
-                    loaded = load_trip(item["id"])
-
-                    if loaded:
-
-                        st.session_state["trip_result"] = loaded["result"]
-
-                        st.session_state["trip_input"] = loaded["input"]
-
-                        st.rerun()
-
-
-# --------------------------------------------------
-# TAB 3: BUDGET ANALYSIS
-# --------------------------------------------------
-
-with tabs[2]:
-
-    result = st.session_state.get("trip_result")
-
-    if result:
-
-        budget_report = result.get(
-            "agent_reports", {}
-        ).get("budget_validator", {})
-
-        trip = st.session_state["trip_input"]
-
-        st.subheader("Your Budget at a Glance")
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric(
-            "Estimated Total",
-            f"{budget_report.get('total_estimated_cost', 0):,.0f} {trip['currency']}"
+        budget = st.number_input(
+            "Total Estimated Budget",
+            min_value=0,
+            value=50000,
+            step=5000
         )
 
-        col2.metric(
-            "Available Budget",
-            f"{trip['budget']:,.0f} {trip['currency']}"
+        currency = st.selectbox(
+            "Currency",
+            ["PKR", "USD", "EUR", "GBP", "AED"]
         )
 
-        col3.metric(
-            "Remaining / Deficit",
-            f"{budget_report.get('remaining_budget', 0):,.0f} {trip['currency']}"
+        travelers = st.number_input(
+            "Number of Travelers",
+            min_value=1,
+            max_value=20,
+            value=2
         )
 
-        st.write(
-            "**Budget Status:**",
-            budget_report.get(
-                "budget_status",
-                "Not available"
-            )
+        travel_style = st.selectbox(
+            "Travel Style",
+            [
+                "Budget Friendly",
+                "Adventure",
+                "Luxury",
+                "Family Friendly",
+                "Relaxing",
+                "Cultural Exploration"
+            ]
         )
 
-        breakdown = budget_report.get(
-            "expense_breakdown",
-            {}
-        )
-
-        if breakdown:
-            st.bar_chart(breakdown)
-
-        st.markdown("### Cost-Saving Suggestions")
-
-        for suggestion in budget_report.get(
-            "cost_saving_suggestions",
-            []
-        ):
-
-            st.write(f"- {suggestion}")
-
-        st.caption(
-            "All costs are planning estimates, not live quotes or confirmed booking prices."
-        )
-
-    else:
-
-        st.info(
-            "Generate a trip to see its budget analysis."
-        )
-
-
-# --------------------------------------------------
-# TAB 4: DESTINATION RESEARCH
-# --------------------------------------------------
-
-with tabs[3]:
-
-    result = st.session_state.get("trip_result")
-
-    if result:
-
-        research = result.get(
-            "agent_reports", {}
-        ).get("travel_research", {})
-
-        st.subheader(
-            research.get(
-                "destination",
-                "Destination Research"
-            )
-        )
-
-        st.write(
-            research.get(
-                "destination_overview",
-                ""
-            )
-        )
-
-        sections = [
-            "attractions_and_experiences",
-            "cultural_considerations",
-            "practical_travel_information"
-        ]
-
-        for section in sections:
-
-            st.markdown(
-                f"### {section.replace('_', ' ').title()}"
-            )
-
-            for item in research.get(section, []):
-                st.write(f"- {item}")
-
-        st.markdown("### Source References")
-
-        references = research.get(
-            "source_references",
-            []
-        )
-
-        if references:
-
-            for ref in references:
-
-                st.markdown(
-                    f"- [{ref.get('title', 'Source')}]"
-                    f"({ref.get('url', '#')})"
-                )
-
-        else:
-
-            st.caption(
-                "No live research sources were returned. "
-                "Verify destination information independently."
-            )
-
-    else:
-
-        st.info(
-            "Generate a trip to see destination research."
-        )
-
-
-# --------------------------------------------------
-# TAB 5: ALTERNATIVE DESTINATIONS
-# --------------------------------------------------
-
-with tabs[4]:
-
-    result = st.session_state.get("trip_result")
-
-    if result:
-
-        alternatives = result.get(
-            "agent_reports", {}
-        ).get("alternatives", {})
-
-        st.subheader(
-            "Other Ways to Make This Journey Yours"
-        )
-
-        for alt in alternatives.get(
-            "alternative_destinations",
-            []
-        ):
-
-            st.markdown(
-                f"**{alt.get('name', 'Alternative')}**"
-            )
-
-            st.write(
-                alt.get("reason", "")
-            )
-
-            st.write(
-                "Advantages:",
-                alt.get("advantages", [])
-            )
-
-            st.write(
-                "Considerations:",
-                alt.get("disadvantages", [])
-            )
-
-        st.markdown("### Alternative Activities")
-
-        for item in alternatives.get(
-            "alternative_activities",
-            []
-        ):
-
-            st.write(f"- {item}")
-
-        st.caption(
-            "No alternative is described as cheaper unless supported by price information."
-        )
-
-    else:
-
-        st.info(
-            "Generate a trip to see alternative destinations."
-        )
-
-
-# --------------------------------------------------
-# TAB 6: MAP AND WEATHER
-# --------------------------------------------------
-
-with tabs[5]:
-
-    trip = st.session_state.get("trip_input")
-
-    if trip:
-
-        st.subheader("Location and Weather")
-
-        location = (
-            geocode(trip["destination"])
-            if settings.maps_enabled
-            else None
-        )
-
-        if location:
-
-            st.map([
-                {
-                    "lat": location["latitude"],
-                    "lon": location["longitude"]
-                }
-            ])
-
-            st.caption(
-                f"Map marker: {location['name']}"
-            )
-
-        else:
-
-            st.info(
-                "Location lookup is unavailable or disabled. "
-                "Map coordinates have not been guessed."
-            )
-
-        if settings.open_meteo_enabled:
-
-            weather = get_weather(
-                trip["destination"],
-                trip["start_date"],
-                trip["end_date"]
-            )
-
-            if weather.get("available"):
-
-                st.write(
-                    "**Forecast Source:** Open-Meteo"
-                )
-
-                st.dataframe(
-                    weather.get("daily", []),
-                    use_container_width=True
-                )
-
-                st.caption(
-                    weather.get("note", "")
-                )
-
-            else:
-
-                st.warning(
-                    weather.get(
-                        "message",
-                        "Forecast unavailable for these dates."
-                    )
-                )
-
-        else:
-
-            st.info(
-                "Weather integration is disabled."
-            )
-
-    else:
-
-        st.info(
-            "Generate a trip to load location and weather information."
-        )
-
-
-# --------------------------------------------------
-# TAB 7: TRAVEL CHECKLIST
-# --------------------------------------------------
-
-with tabs[6]:
-
-    result = st.session_state.get("trip_result")
-
-    if result:
-
-        checklist = result.get(
-            "agent_reports", {}
-        ).get("travel_safety", {})
-
-        st.subheader("Before You Go")
-
-        for i, item in enumerate(
-            checklist.get("preparation_checklist", [])
-        ):
-
-            st.checkbox(
-                item,
-                key=f"check_{i}"
-            )
-
-        st.markdown(
-            "### General Safety Recommendations"
-        )
-
-        for item in checklist.get(
-            "general_safety_recommendations",
-            []
-        ):
-
-            st.write(f"- {item}")
-
-        st.markdown(
-            "### Verify Through Official Sources"
-        )
-
-        for item in checklist.get(
-            "official_verification_items",
-            []
-        ):
-
-            st.write(f"- {item}")
-
-    else:
-
-        st.info(
-            "Generate a trip to create your preparation checklist."
-        )
-
-
-# --------------------------------------------------
-# TAB 8: AI TRAVEL CHAT
-# --------------------------------------------------
-
-with tabs[7]:
-
-    st.subheader("Ask Your Travel Assistant")
-
-    if "chat_history" not in st.session_state:
-        st.session_state.chat_history = []
-
-    for message in st.session_state.chat_history:
-
-        with st.chat_message(message["role"]):
-
-            st.markdown(message["content"])
-
-    question = st.chat_input(
-        "Ask about your trip, budget, packing, or destination..."
+    st.markdown("### Your Interests")
+
+    interests = st.multiselect(
+        "What would you like to explore?",
+        [
+            "Nature",
+            "Mountains",
+            "Historical Places",
+            "Food",
+            "Shopping",
+            "Beaches",
+            "Adventure",
+            "Photography",
+            "Museums",
+            "Local Culture"
+        ],
+        default=["Nature", "Photography"]
     )
 
-    if question:
+    additional_notes = st.text_area(
+        "Additional Preferences (Optional)",
+        placeholder="Tell us anything else about your journey..."
+    )
 
-        st.session_state.chat_history.append({
-            "role": "user",
-            "content": question
-        })
+    submit = st.form_submit_button(
+        "Generate My Smart Journey"
+    )
 
-        if not settings.groq_api_key:
 
-            answer = (
-                "Add your Groq API key to enable AI chat."
-            )
+# --------------------------------
+# 9. AI Journey Generation
+# --------------------------------
 
-        else:
+def generate_journey(
+    origin,
+    destination,
+    start_date,
+    duration,
+    budget,
+    currency,
+    travelers,
+    travel_style,
+    interests,
+    additional_notes
+):
+
+    client = Groq(api_key=api_key)
+
+    prompt = f"""
+    You are an intelligent AI Smart Journey Assistant.
+
+    Your job is to create personalized, practical,
+    and well-organized travel itineraries.
+
+    USER TRAVEL INFORMATION:
+
+    Starting Location: {origin}
+    Destination: {destination}
+    Start Date: {start_date}
+    Duration: {duration} days
+    Total Budget: {budget} {currency}
+    Number of Travelers: {travelers}
+    Travel Style: {travel_style}
+    Interests: {", ".join(interests)}
+    Additional Preferences: {additional_notes}
+
+    YOUR TASK:
+
+    Create a personalized travel plan using the
+    information provided by the user.
+
+    Include these sections:
+
+    1. Journey Overview
+       - Starting location
+       - Destination
+       - Duration
+       - Travel style
+
+    2. Day-by-Day Itinerary
+       - Day 1, Day 2, etc.
+       - Suggested places to visit
+       - Activities
+       - Suggested time allocation
+       - Food recommendations
+
+    3. Estimated Budget Breakdown
+       - Transportation
+       - Accommodation
+       - Food
+       - Activities
+       - Other expenses
+       - Total estimated cost
+
+    4. Travel Recommendations
+       - Important things to carry
+       - Transportation suggestions
+       - Local travel tips
+       - Practical safety advice
+
+    5. Budget Optimization
+       - Suggest ways to save money.
+       - Keep suggestions within the user's budget.
+
+    IMPORTANT RULES:
+
+    - Personalize the journey according to the user's interests.
+    - Respect the provided budget.
+    - Make the itinerary realistic.
+    - Do not invent exact hotel prices or live availability.
+    - Clearly label costs as estimates.
+    - If information is uncertain, say so.
+    - Do not claim to have checked live bookings or weather.
+    - Use clear headings and readable Markdown.
+    - If the budget seems insufficient, explain why
+      and suggest reasonable alternatives.
+
+    Generate a detailed and useful travel plan.
+    """
+
+    response = client.chat.completions.create(
+        model=GROQ_MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a professional AI travel "
+                    "planning assistant. Give practical, "
+                    "organized, and personalized advice."
+                )
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        max_tokens=2500
+    )
+
+    return response.choices[0].message.content
+
+
+# --------------------------------
+# 10. Display AI Response
+# --------------------------------
+
+if submit:
+
+    if not api_key:
+
+        st.error(
+            "Groq API key not found. "
+            "Please configure your GROQ_API_KEY."
+        )
+
+    elif not origin.strip() or not destination.strip():
+
+        st.warning(
+            "Please enter both your starting location "
+            "and destination."
+        )
+
+    elif not interests:
+
+        st.warning(
+            "Please select at least one travel interest."
+        )
+
+    else:
+
+        with st.spinner(
+            "AI is preparing your personalized journey..."
+        ):
 
             try:
 
-                from services.groq_service import chat_completion
-
-                context = st.session_state.get(
-                    "trip_result",
-                    {}
+                result = generate_journey(
+                    origin=origin,
+                    destination=destination,
+                    start_date=start_date,
+                    duration=duration,
+                    budget=budget,
+                    currency=currency,
+                    travelers=travelers,
+                    travel_style=travel_style,
+                    interests=interests,
+                    additional_notes=additional_notes
                 )
 
-                answer = chat_completion(
-                    [
-                        {
-                            "role": "system",
-                            "content": (
-                                "You are Musafirly, a careful travel assistant. "
-                                "Distinguish estimates from verified facts. "
-                                "Never invent live prices, weather, routes, "
-                                "opening hours or citations. "
-                                "Use the trip context when provided."
-                            )
-                        },
-                        {
-                            "role": "user",
-                            "content": (
-                                f"Trip context: "
-                                f"{json.dumps(context, ensure_ascii=False)[:12000]}"
-                                f"\n\nQuestion: {question}"
-                            )
-                        }
-                    ],
-                    temperature=0.4
+                st.success(
+                    "Your personalized journey is ready!"
                 )
 
-            except Exception as exc:
+                st.divider()
 
-                answer = (
-                    f"Chat service unavailable: {exc}"
+                st.subheader("Your Smart Travel Plan")
+
+                st.markdown(result)
+
+                st.download_button(
+                    label="Download Your Travel Plan",
+                    data=result,
+                    file_name="my_smart_journey.md",
+                    mime="text/markdown"
                 )
 
-        st.session_state.chat_history.append({
-            "role": "assistant",
-            "content": answer
-        })
+            except Exception as e:
 
-        st.rerun()
+                st.error(
+                    f"Something went wrong: {str(e)}"
+                )
 
 
-# --------------------------------------------------
-# FOOTER
-# --------------------------------------------------
+# --------------------------------
+# 11. Footer
+# --------------------------------
 
-st.markdown("---")
-
-st.caption(
-    "MUSAFIRLY | Plan thoughtfully. Travel meaningfully. "
-    "Verify travel information before booking."
-)
+st.markdown("""
+<div class="footer">
+    AI Smart Journey Assistant |
+    Powered by Groq AI
+    <br><br>
+    Explore More. Travel Better. Create Memories.
+</div>
+""", unsafe_allow_html=True)
