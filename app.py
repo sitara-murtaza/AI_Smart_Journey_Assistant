@@ -3,7 +3,7 @@ import os
 import streamlit as st
 from groq import Groq
 from dotenv import load_dotenv
-from datetime import date, timedelta
+from datetime import date
 
 # ==========================================
 # 1. PAGE CONFIGURATION
@@ -36,9 +36,9 @@ st.markdown("""
 <style>
 
 .stApp {
-    background: #F7F9FD;
+    background-color: #F7F9FD;
     color: #10234D;
-    font-family: 'Arial', sans-serif;
+    font-family: Arial, sans-serif;
 }
 
 header[data-testid="stHeader"] {
@@ -82,7 +82,6 @@ header[data-testid="stHeader"] {
 .nav-links {
     font-size: 15px;
     color: #263653;
-    word-spacing: 22px;
     text-align: center;
 }
 
@@ -94,7 +93,7 @@ header[data-testid="stHeader"] {
     font-weight: bold;
 }
 
-/* Hero section */
+/* Hero */
 
 .hero {
     background-image:
@@ -138,14 +137,14 @@ header[data-testid="stHeader"] {
     margin-bottom: 15px;
 }
 
-/* Form */
-
 .form-title {
     color: #102653;
     font-size: 27px;
     font-weight: 800;
     margin-bottom: 15px;
 }
+
+/* Form styling */
 
 .stTextInput label,
 .stNumberInput label,
@@ -170,7 +169,7 @@ header[data-testid="stHeader"] {
 
 .stButton button,
 .stFormSubmitButton button {
-    background: #103D87 !important;
+    background-color: #103D87 !important;
     color: white !important;
     border: none !important;
     border-radius: 10px !important;
@@ -181,7 +180,7 @@ header[data-testid="stHeader"] {
 
 .stButton button:hover,
 .stFormSubmitButton button:hover {
-    background: #0A2D68 !important;
+    background-color: #0A2D68 !important;
     color: white !important;
 }
 
@@ -199,7 +198,7 @@ header[data-testid="stHeader"] {
 
 .destination-card img {
     width: 100%;
-    height: 135px;
+    height: 145px;
     object-fit: cover;
 }
 
@@ -235,7 +234,7 @@ header[data-testid="stHeader"] {
     line-height: 1.6;
 }
 
-/* Feature strip */
+/* Features */
 
 .feature-box {
     background: white;
@@ -265,6 +264,32 @@ header[data-testid="stHeader"] {
     font-size: 13px;
 }
 
+/* Generated travel plan */
+
+.travel-result {
+    background: white;
+    border: 1px solid #E4EAF4;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+@media (max-width: 768px) {
+
+    .hero {
+        padding: 35px 20px;
+        min-height: 240px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -273,7 +298,7 @@ header[data-testid="stHeader"] {
 # 3. NAVIGATION HEADER
 # ==========================================
 
-st.markdown("""
+st.html("""
 <div class="nav-container">
 
     <div>
@@ -284,8 +309,10 @@ st.markdown("""
     </div>
 
     <div class="nav-links">
-        Home &nbsp;&nbsp; About Us &nbsp;&nbsp;
-        Travel Tips &nbsp;&nbsp; My Trips
+        Home &nbsp;&nbsp;
+        About Us &nbsp;&nbsp;
+        Travel Tips &nbsp;&nbsp;
+        My Trips
     </div>
 
     <div class="nav-button">
@@ -293,14 +320,14 @@ st.markdown("""
     </div>
 
 </div>
-""", unsafe_allow_html=True)
+""")
 
 
 # ==========================================
 # 4. HERO SECTION
 # ==========================================
 
-st.markdown("""
+st.html("""
 <div class="hero">
 
     <h1>
@@ -313,18 +340,18 @@ st.markdown("""
     </p>
 
 </div>
-""", unsafe_allow_html=True)
+""")
 
 
 # ==========================================
 # 5. JOURNEY PLANNING FORM
 # ==========================================
 
-st.markdown("""
+st.html("""
 <div class="form-title">
     Plan Your Journey
 </div>
-""", unsafe_allow_html=True)
+""")
 
 with st.container(border=True):
 
@@ -333,21 +360,18 @@ with st.container(border=True):
         col1, col2, col3 = st.columns(3)
 
         with col1:
-
             origin = st.text_input(
                 "Starting Location",
                 placeholder="e.g. Faisalabad, Pakistan"
             )
 
         with col2:
-
             destination = st.text_input(
                 "Destination",
                 placeholder="e.g. Hunza, Pakistan"
             )
 
         with col3:
-
             start_date = st.date_input(
                 "Travel Start Date",
                 value=date.today(),
@@ -357,14 +381,14 @@ with st.container(border=True):
         col4, col5, col6 = st.columns(3)
 
         with col4:
-
             duration = st.slider(
                 "Number of Travel Days",
-                1, 30, 5
+                min_value=1,
+                max_value=30,
+                value=5
             )
 
         with col5:
-
             budget = st.number_input(
                 "Total Estimated Budget",
                 min_value=0,
@@ -373,7 +397,6 @@ with st.container(border=True):
             )
 
         with col6:
-
             currency = st.selectbox(
                 "Currency",
                 ["PKR", "USD", "EUR", "GBP", "AED"]
@@ -382,7 +405,6 @@ with st.container(border=True):
         col7, col8 = st.columns(2)
 
         with col7:
-
             travelers = st.number_input(
                 "Number of Travelers",
                 min_value=1,
@@ -391,7 +413,6 @@ with st.container(border=True):
             )
 
         with col8:
-
             travel_style = st.selectbox(
                 "Travel Style",
                 [
@@ -436,11 +457,11 @@ with st.container(border=True):
 # 6. POPULAR DESTINATIONS
 # ==========================================
 
-st.markdown("""
+st.html("""
 <div class="section-heading">
     Popular Destinations
 </div>
-""", unsafe_allow_html=True)
+""")
 
 destinations = [
     (
@@ -469,38 +490,38 @@ cols = st.columns(4)
 
 for col, item in zip(cols, destinations):
 
-    name, description, image = item
+    name, description, image_url = item
 
     with col:
 
-        st.markdown(f"""
+        st.html(f"""
         <div class="destination-card">
 
-            <img src="{image}">
+            <img src="{image_url}" alt="{name}">
 
             <h4>{name}</h4>
 
             <p>{description}</p>
 
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
 
 # ==========================================
 # 7. AI TRAVEL PLAN PREVIEW
 # ==========================================
 
-st.markdown("""
+st.html("""
 <div class="section-heading">
     Your AI Travel Plan
 </div>
-""", unsafe_allow_html=True)
+""")
 
-col1, col2 = st.columns([1, 1])
+col1, col2 = st.columns(2)
 
 with col1:
 
-    st.markdown("""
+    st.html("""
     <div class="ai-card">
 
         <h3>Your Personalized Journey</h3>
@@ -518,7 +539,7 @@ with col1:
         </p>
 
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 with col2:
 
@@ -529,7 +550,7 @@ with col2:
 
 
 # ==========================================
-# 8. AI JOURNEY GENERATION
+# 8. AI JOURNEY GENERATION FUNCTION
 # ==========================================
 
 def generate_journey(
@@ -669,11 +690,11 @@ if submit:
 
                 st.divider()
 
-                st.markdown("""
+                st.html("""
                 <div class="section-heading">
                     Your Complete Smart Travel Plan
                 </div>
-                """, unsafe_allow_html=True)
+                """)
 
                 with st.container(border=True):
 
@@ -697,11 +718,11 @@ if submit:
 # 10. FEATURES SECTION
 # ==========================================
 
-st.markdown("""
+st.html("""
 <div class="section-heading">
     Why Choose Musafirly?
 </div>
-""", unsafe_allow_html=True)
+""")
 
 features = [
     (
@@ -726,11 +747,11 @@ feature_cols = st.columns(4)
 
 for col, feature in zip(feature_cols, features):
 
+    title, description = feature
+
     with col:
 
-        title, description = feature
-
-        st.markdown(f"""
+        st.html(f"""
         <div class="feature-box">
 
             <h4>{title}</h4>
@@ -738,14 +759,14 @@ for col, feature in zip(feature_cols, features):
             <p>{description}</p>
 
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
 
 # ==========================================
 # 11. FOOTER
 # ==========================================
 
-st.markdown("""
+st.html("""
 <div class="footer">
 
     <h3 style="color:#103D87;">MUSAFIRLY</h3>
@@ -759,4 +780,4 @@ st.markdown("""
     © 2026 Musafirly. All Rights Reserved.
 
 </div>
-""", unsafe_allow_html=True)
+""")
