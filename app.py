@@ -1,7 +1,10 @@
 
 import os
+import json
 import re
 import streamlit as st
+import pandas as pd
+
 from groq import Groq
 from dotenv import load_dotenv
 from datetime import date, timedelta
@@ -9,21 +12,23 @@ from datetime import date, timedelta
 load_dotenv()
 
 # =====================================================
-# 1. PAGE CONFIGURATION
+# 1. CONFIGURATION
 # =====================================================
 
 st.set_page_config(
-    page_title="Journey Studio | AI Travel Planner",
-    page_icon="🌍",
+    page_title="Musafirly",
+    page_icon="𝑴̸",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
 GROQ_MODEL = "openai/gpt-oss-20b"
 
-# =====================================================
-# 2. API CONFIGURATION
-# =====================================================
+FOREST = "#173F35"
+GREEN = "#2F7656"
+CREAM = "#F7F8F4"
+TEXT = "#25372D"
+MUTED = "#68786D"
 
 api_key = os.getenv("GROQ_API_KEY")
 
@@ -33,8 +38,9 @@ if not api_key:
     except (KeyError, FileNotFoundError):
         api_key = None
 
+
 # =====================================================
-# 3. CUSTOM CSS
+# 2. CUSTOM CSS
 # =====================================================
 
 st.markdown("""
@@ -42,40 +48,18 @@ st.markdown("""
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
-/* Forest green color system */
-
 :root {
-    --forest: #173F35;
-    --deep: #091B16;
-    --green: #2F7656;
-    --accent: #A8D5B5;
-    --white: #FFFFFF;
-    --text: #F4F7F3;
-    --muted: #C1D0C7;
-    --border: rgba(214,235,220,0.25);
-
     --primary-color: #2F7656;
 }
 
-/* =====================================================
-   FULL PAGE BACKGROUND
-===================================================== */
-
 html, body, .stApp {
     font-family: 'DM Sans', sans-serif;
-    color: var(--text);
-    background-color: #091B16;
 }
 
 .stApp {
-    background-image: url(
-        "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90"
-    ) !important;
-
-    background-size: cover !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
+    background:
+        url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90")
+        center center / cover fixed !important;
 }
 
 [data-testid="stAppViewContainer"],
@@ -85,13 +69,12 @@ html, body, .stApp {
 }
 
 .block-container {
-    max-width: 1180px;
-    padding-top: 1.2rem;
-    padding-bottom: 3rem;
+    max-width: 1200px;
+    padding-top: 1rem;
+    padding-bottom: 4rem;
 }
 
-#MainMenu,
-footer {
+#MainMenu, footer {
     visibility: hidden;
 }
 
@@ -99,44 +82,39 @@ header[data-testid="stHeader"] {
     background: transparent !important;
 }
 
-/* =====================================================
-   NAVIGATION BAR
-===================================================== */
+/* Navigation */
 
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 3px 20px;
-    margin-bottom: 28px;
-    border-bottom: 1px solid rgba(255,255,255,0.35);
+    padding: 15px 3px 22px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid rgba(255,255,255,.3);
 }
 
 .brand {
-    color: #FFFFFF;
+    color: white;
     font-size: 20px;
     font-weight: 800;
-    letter-spacing: 0.8px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.4);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px #0008;
 }
 
 .nav-right {
-    color: #FFFFFF;
-    font-size: 10px;
+    color: white;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.7px;
-    text-transform: uppercase;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px #0008;
 }
 
-/* =====================================================
-   HERO IMAGE - NO TEXT, NO GREEN OVERLAY
-===================================================== */
+/* Hero */
 
 .hero {
     width: 100%;
-    min-height: 420px;
-    border-radius: 22px;
+    min-height: 390px;
+    border-radius: 20px;
     margin-bottom: 40px;
 
     background-image: url(
@@ -145,83 +123,46 @@ header[data-testid="stHeader"] {
 
     background-size: cover;
     background-position: center;
-    background-repeat: no-repeat;
 
-    box-shadow: 0 20px 55px rgba(0,0,0,0.25);
+    box-shadow: 0 18px 45px #0005;
 }
 
-/* =====================================================
-   SECTION HEADINGS
-===================================================== */
+/* Headings */
 
 .section-title {
-    color: #FFFFFF;
+    color: white;
     font-family: 'Playfair Display', serif;
     font-size: 31px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    text-shadow: 0 2px 10px rgba(0,0,0,.65);
+    text-shadow: 0 2px 8px #0008;
+    margin-bottom: 5px;
 }
 
 .section-description {
-    color: #FFFFFF;
+    color: white;
     font-size: 13px;
-    margin-bottom: 23px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.7);
+    margin-bottom: 22px;
+    text-shadow: 0 2px 8px #0008;
 }
 
 .subheading {
-    color: #E0F1E5;
+    color: white;
     font-size: 15px;
     font-weight: 700;
-    margin: 5px 0 16px;
+    margin: 8px 0 16px;
 }
 
-/* =====================================================
-   FORM WITH ITS OWN SCENIC IMAGE
-===================================================== */
+/* Form */
 
 [data-testid="stForm"] {
-    position: relative;
-    overflow: hidden;
-
     background:
-        linear-gradient(
-            rgba(8,30,22,0.88),
-            rgba(8,30,22,0.91)
-        ),
-        url(
-            "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=85"
-        );
+        linear-gradient(rgba(8,30,22,.91), rgba(8,30,22,.91)),
+        url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=85")
+        center / cover;
 
-    background-size: cover !important;
-    background-position: center !important;
-
-    border: 1px solid rgba(190,220,195,0.35) !important;
+    border: 1px solid rgba(255,255,255,.25) !important;
     border-radius: 18px !important;
     padding: 25px !important;
-
-    box-shadow: 0 18px 45px rgba(0,0,0,.28);
 }
-
-[data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(9,30,22,0.91) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 14px 38px rgba(0,0,0,.22);
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] > div {
-    background: transparent !important;
-}
-
-[data-testid="stHorizontalBlock"] {
-    gap: 1rem;
-}
-
-/* =====================================================
-   INPUT LABELS
-===================================================== */
 
 .stTextInput label,
 .stTextArea label,
@@ -230,232 +171,177 @@ header[data-testid="stHeader"] {
 .stSelectbox label,
 .stMultiSelect label,
 .stSlider label {
-    color: #FFFFFF !important;
-    font-size: 12px !important;
+    color: white !important;
     font-weight: 600 !important;
+    font-size: 13px !important;
 }
-
-/* Input fields */
 
 .stTextInput input,
 .stNumberInput input,
 .stDateInput input,
-.stTextArea textarea {
-    background: #F8FAF8 !important;
-    color: #19372B !important;
-    border: 1px solid #C6D7CC !important;
-    border-radius: 9px !important;
-}
-
-.stTextInput input::placeholder,
-.stTextArea textarea::placeholder {
-    color: #718278 !important;
-}
-
+.stTextArea textarea,
 div[data-baseweb="select"] > div {
-    background: #F8FAF8 !important;
-    border: 1px solid #C6D7CC !important;
+    background: #FFFFFF !important;
+    color: #25372D !important;
     border-radius: 9px !important;
-    color: #19372B !important;
+    border-color: #CBD8CE !important;
 }
-
-div[data-baseweb="select"] span {
-    color: #19372B !important;
-}
-
-/* Selected multiselect options */
 
 .stMultiSelect [data-baseweb="tag"] {
     background: #DCEBDD !important;
-    border: 1px solid #A8C8B0 !important;
 }
 
 .stMultiSelect [data-baseweb="tag"] span {
     color: #173F35 !important;
 }
 
-/* =====================================================
-   REMOVE PINK AND PURPLE ACCENTS
-===================================================== */
-
-.stApp {
-    accent-color: #2F7656 !important;
-}
-
-input,
-textarea,
-select {
+input, textarea {
     accent-color: #2F7656 !important;
 }
 
 .stTextInput input:focus,
-.stNumberInput input:focus,
-.stTextArea textarea:focus {
+.stTextArea textarea:focus,
+.stNumberInput input:focus {
     border-color: #5C9875 !important;
     box-shadow: 0 0 0 1px #5C9875 !important;
 }
 
-div[data-baseweb="select"] > div:focus-within {
-    border-color: #5C9875 !important;
-    box-shadow: 0 0 0 1px #5C9875 !important;
-}
-
-/* Slider */
-
-.stSlider [data-baseweb="slider"] div[role="slider"] {
-    background-color: #A8D5B5 !important;
-    border-color: #A8D5B5 !important;
-}
-
-.stSlider [data-baseweb="slider"] div[data-testid="stTickBar"] {
-    background: #A8D5B5 !important;
-}
-
-/* =====================================================
-   BUTTONS
-===================================================== */
+/* Buttons */
 
 .stButton > button,
 .stFormSubmitButton > button {
     background: #2F7656 !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(210,239,219,.3) !important;
-    border-radius: 10px !important;
-    min-height: 49px;
+    color: white !important;
+    border: none !important;
+    border-radius: 9px !important;
+    min-height: 46px;
     font-weight: 700 !important;
-    transition: 0.2s ease;
 }
 
 .stButton > button:hover,
 .stFormSubmitButton > button:hover {
-    background: #3B8A65 !important;
-    color: #FFFFFF !important;
-    border-color: #A8D5B5 !important;
-    transform: translateY(-1px);
+    background: #245C43 !important;
+    color: white !important;
 }
 
-/* =====================================================
-   ITINERARY CONTENT
-===================================================== */
+/* RESULTS: SOLID LIGHT BACKGROUND */
 
-[data-testid="stMarkdownContainer"] {
-    color: #FFFFFF;
+.result-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E9E2;
+    border-radius: 15px;
+    padding: 23px;
+    margin: 12px 0 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.12);
+    color: #25372D;
 }
 
-[data-testid="stMarkdownContainer"] h1,
-[data-testid="stMarkdownContainer"] h2,
-[data-testid="stMarkdownContainer"] h3 {
-    color: #FFFFFF !important;
+.result-card h2,
+.result-card h3,
+.result-card h4 {
+    color: #173F35 !important;
     font-family: 'Playfair Display', serif;
 }
 
-[data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] li {
-    color: #E0EAE3;
-    line-height: 1.8;
+.result-card p,
+.result-card li {
+    color: #394C40 !important;
+    line-height: 1.75;
 }
 
-[data-testid="stMarkdownContainer"] table {
-    width: 100%;
-    background: rgba(7,25,18,.85);
-    border-collapse: collapse;
+.result-card strong {
+    color: #173F35;
 }
 
-[data-testid="stMarkdownContainer"] th {
-    background: #245B43;
-    color: #FFFFFF;
-    padding: 12px;
+.result-heading {
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    text-shadow: 0 2px 8px #0009;
+    margin-top: 35px;
+    margin-bottom: 12px;
 }
 
-[data-testid="stMarkdownContainer"] td {
-    color: #E6EFE9;
-    padding: 12px;
-    border-bottom: 1px solid var(--border);
+.result-subtitle {
+    color: white;
+    font-size: 13px;
+    text-shadow: 0 2px 8px #0009;
 }
 
-/* =====================================================
-   BUDGET SUMMARY CARDS
-===================================================== */
+/* Metric cards */
 
 [data-testid="stMetric"] {
-    background: rgba(25,67,49,.78);
-    border: 1px solid var(--border);
+    background: #FFFFFF;
+    border: 1px solid #E2E9E2;
     border-radius: 12px;
-    padding: 15px;
+    padding: 16px;
 }
 
 [data-testid="stMetricLabel"] {
-    color: #D2E2D7 !important;
+    color: #68786D !important;
 }
 
 [data-testid="stMetricValue"] {
-    color: #FFFFFF !important;
+    color: #173F35 !important;
 }
 
-/* =====================================================
-   DOWNLOAD BUTTON
-===================================================== */
+/* Tables */
+
+[data-testid="stTable"],
+[data-testid="stDataFrame"] {
+    background: white !important;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+[data-testid="stTable"] th {
+    background: #173F35 !important;
+    color: white !important;
+}
+
+/* Expander */
+
+[data-testid="stExpander"] {
+    background: white !important;
+    border: 1px solid #DCE6DC !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p {
+    color: #173F35 !important;
+    font-weight: 700;
+}
+
+/* Download */
 
 .stDownloadButton > button {
     background: #173F35 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #A8D5B5 !important;
+    color: white !important;
     border-radius: 9px !important;
+    min-height: 46px;
     font-weight: 700 !important;
-    min-height: 45px;
-}
-
-.stDownloadButton > button:hover {
-    background: #2F7656 !important;
-    color: #FFFFFF !important;
-}
-
-/* =====================================================
-   OTHER ELEMENTS
-===================================================== */
-
-hr {
-    border-color: rgba(255,255,255,.25) !important;
-}
-
-.stCaption,
-[data-testid="stCaptionContainer"] {
-    color: #D2E2D7 !important;
-}
-
-[data-testid="stAlert"] {
-    border-radius: 10px;
 }
 
 /* Footer */
 
 .footer {
     text-align: center;
-    color: #FFFFFF;
-    font-size: 11px;
-    letter-spacing: .6px;
-    padding: 30px 0 10px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.7);
+    color: white;
+    padding: 30px 0;
+    font-size: 12px;
+    text-shadow: 0 2px 8px #0008;
 }
 
-/* =====================================================
-   RESPONSIVE DESIGN
-===================================================== */
+hr {
+    border-color: rgba(255,255,255,.25) !important;
+}
 
-@media (max-width: 700px) {
+/* Responsive */
 
-    .block-container {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-
+@media(max-width:700px) {
     .hero {
-        min-height: 280px;
-        border-radius: 15px;
-    }
-
-    .navbar {
-        gap: 10px;
+        min-height: 260px;
     }
 
     .brand {
@@ -464,15 +350,14 @@ hr {
 
     .nav-right {
         font-size: 8px;
-        letter-spacing: 1px;
     }
 
     [data-testid="stForm"] {
-        padding: 17px 14px !important;
+        padding: 15px !important;
     }
 
     .section-title {
-        font-size: 26px;
+        font-size: 25px;
     }
 }
 
@@ -481,60 +366,53 @@ hr {
 
 
 # =====================================================
-# 4. NAVIGATION AND IMAGE-ONLY HERO
+# 3. NAVIGATION AND HERO
 # =====================================================
 
 st.markdown("""
 <div class="navbar">
     <div class="brand">JOURNEY STUDIO</div>
-    <div class="nav-right">
-        Explore &nbsp;·&nbsp; Plan &nbsp;·&nbsp; Discover
-    </div>
+    <div class="nav-right">EXPLORE · PLAN · DISCOVER</div>
 </div>
 
-<section class="hero"></section>
+<div class="hero"></div>
 """, unsafe_allow_html=True)
 
 
 # =====================================================
-# 5. TRAVEL PLANNING FORM
+# 4. TRAVEL FORM
 # =====================================================
 
 st.markdown("""
 <div class="section-title">Plan your journey</div>
-
 <div class="section-description">
-Share your travel details and preferences to create
-a journey designed around you.
+Create a personalized travel experience based on your
+destination, budget, interests and available time.
 </div>
 """, unsafe_allow_html=True)
 
 
 with st.form("journey_form"):
 
-    # Destination information
-
     st.markdown(
-        '<div class="subheading">01 &nbsp; Destination details</div>',
+        '<div class="subheading">01. Destination details</div>',
         unsafe_allow_html=True
     )
 
-    col1, col2 = st.columns(2)
+    c1, c2 = st.columns(2)
 
-    with col1:
-
+    with c1:
         origin = st.text_input(
             "Starting location",
-            placeholder="e.g. Faisalabad, Pakistan"
+            placeholder="Faisalabad, Pakistan"
         )
 
         destination = st.text_input(
             "Destination",
-            placeholder="e.g. Hunza, Pakistan"
+            placeholder="Hunza, Pakistan"
         )
 
-    with col2:
-
+    with c2:
         start_date = st.date_input(
             "Travel start date",
             value=date.today(),
@@ -543,61 +421,49 @@ with st.form("journey_form"):
 
         duration = st.slider(
             "Trip duration",
-            min_value=1,
-            max_value=30,
-            value=5,
+            1, 30, 5,
             format="%d days"
         )
 
     st.divider()
 
-    # Budget information
-
     st.markdown(
-        '<div class="subheading">02 &nbsp; Budget and travelers</div>',
+        '<div class="subheading">02. Budget and travelers</div>',
         unsafe_allow_html=True
     )
 
-    col3, col4, col5 = st.columns(3)
+    c3, c4, c5 = st.columns(3)
 
-    with col3:
-
+    with c3:
         budget = st.number_input(
-            "Total estimated budget",
-            min_value=0,
+            "Total budget",
+            min_value=1,
             value=50000,
             step=5000
         )
 
-    with col4:
-
+    with c4:
         currency = st.selectbox(
             "Currency",
             ["PKR", "USD", "EUR", "GBP", "AED"]
         )
 
-    with col5:
-
+    with c5:
         travelers = st.number_input(
             "Number of travelers",
-            min_value=1,
-            max_value=20,
-            value=2
+            1, 20, 2
         )
 
     st.divider()
 
-    # Travel preferences
-
     st.markdown(
-        '<div class="subheading">03 &nbsp; Travel preferences</div>',
+        '<div class="subheading">03. Travel preferences</div>',
         unsafe_allow_html=True
     )
 
-    col6, col7 = st.columns(2)
+    c6, c7 = st.columns(2)
 
-    with col6:
-
+    with c6:
         travel_style = st.selectbox(
             "Travel style",
             [
@@ -610,8 +476,7 @@ with st.form("journey_form"):
             ]
         )
 
-    with col7:
-
+    with c7:
         interests = st.multiselect(
             "Your interests",
             [
@@ -631,156 +496,130 @@ with st.form("journey_form"):
 
     additional_notes = st.text_area(
         "Additional preferences",
-        placeholder=(
-            "Mention special requirements, preferred experiences "
-            "or places you want to include."
-        ),
+        placeholder="Any special requirements or experiences?",
         height=100
     )
 
-    st.write("")
-
     submit = st.form_submit_button(
-        "Create my travel itinerary",
+        "Generate my travel itinerary",
         use_container_width=True
     )
 
 
 # =====================================================
-# 6. GENERATED TEXT CLEANER
+# 5. AI PROMPT
 # =====================================================
 
-def clean_generated_text(text):
-
-    emoji_pattern = re.compile(
-        "["
-        "\U0001F000-\U0001FAFF"
-        "\U00002600-\U000027BF"
-        "\U0000FE00-\U0000FE0F"
-        "\U0000200D"
-        "\U0001F1E6-\U0001F1FF"
-        "]+",
-        flags=re.UNICODE
-    )
-
-    text = emoji_pattern.sub("", text)
-
-    cleaned_lines = []
-
-    for line in text.splitlines():
-
-        line = re.sub(r"^\s*[-•]\s+", "", line)
-        line = re.sub(r"[-‐‑‒–—]", " ", line)
-
-        cleaned_lines.append(line)
-
-    return "\n".join(cleaned_lines)
-
-
-# =====================================================
-# 7. AI ITINERARY GENERATION
-# =====================================================
-
-def generate_journey(
-    origin,
-    destination,
-    start_date,
-    duration,
-    budget,
-    currency,
-    travelers,
-    travel_style,
-    interests,
-    additional_notes
-):
+def generate_journey():
 
     client = Groq(api_key=api_key)
 
     end_date = start_date + timedelta(days=duration - 1)
 
     prompt = f"""
-You are a professional travel planning consultant.
+You are an expert professional travel planner.
 
-Create a detailed, realistic and personalized travel itinerary
-using the information provided below.
+Create a complete personalized travel plan using these details:
 
-TRAVEL DETAILS:
-
-Starting Location: {origin}
+Origin: {origin}
 Destination: {destination}
-Start Date: {start_date}
-End Date: {end_date}
+Start date: {start_date}
+End date: {end_date}
 Duration: {duration} days
-Total Budget: {budget} {currency}
-Number of Travelers: {travelers}
-Travel Style: {travel_style}
-Interests: {", ".join(interests)}
-Additional Preferences: {additional_notes}
+Total budget: {budget} {currency}
+Travelers: {travelers}
+Travel style: {travel_style}
+Interests: {interests}
+Additional preferences: {additional_notes}
 
-REQUIRED SECTIONS:
+Return ONLY valid JSON.
 
-1. JOURNEY OVERVIEW
+Use this exact JSON structure:
 
-Explain the journey and summarize the travel experience.
+{{
+ "overview": {{
+   "title": "Journey title",
+   "description": "Personalized journey overview",
+   "best_time": "Suggested visiting season",
+   "trip_highlights": ["Highlight 1", "Highlight 2"],
+   "travel_distance": "Estimated distance or unknown",
+   "transport_summary": "Transport recommendation"
+ }},
+ "daily_itinerary": [
+   {{
+     "day": 1,
+     "date": "Travel date",
+     "title": "Day title",
+     "activities": [
+       {{
+         "time": "09:00 AM",
+         "place": "Place name",
+         "activity": "Activity description",
+         "duration": "2 hours",
+         "estimated_cost": 1000
+       }}
+     ],
+     "food_recommendations": ["Food suggestion"],
+     "daily_tip": "Useful daily tip",
+     "daily_estimated_cost": 5000
+   }}
+ ],
+ "budget": {{
+   "transportation": 10000,
+   "accommodation": 12000,
+   "food": 8000,
+   "activities": 5000,
+   "miscellaneous": 2000,
+   "estimated_total": 37000,
+   "remaining_budget": 13000,
+   "budget_status": "Within budget",
+   "budget_explanation": "Explain the calculation"
+ }},
+ "recommendations": {{
+   "transportation": ["Recommendation"],
+   "accommodation": ["Recommendation"],
+   "local_tips": ["Tip"],
+   "safety": ["Safety advice"]
+ }},
+ "packing_checklist": [
+   "Travel document",
+   "Suitable clothing"
+ ],
+ "money_saving_tips": [
+   "Money saving suggestion"
+ ]
+}}
 
-2. DAY BY DAY ITINERARY
+IMPORTANT RULES:
 
-Create a separate heading for each day.
-
-For every day include:
-Suggested places to visit.
-Activities and experiences.
-Suggested time allocation.
-Food recommendations.
-
-3. ESTIMATED BUDGET BREAKDOWN
-
-Include:
-Transportation.
-Accommodation.
-Food.
-Activities.
-Other expenses.
-Estimated total cost.
-
-Explain whether the total fits the user's budget.
-
-4. TRAVEL RECOMMENDATIONS
-
-Include transportation suggestions, things to carry,
-local tips and practical safety advice.
-
-5. BUDGET OPTIMIZATION
-
-Suggest practical ways to save money.
-
-CONTENT AND FORMATTING RULES:
-
-Do not use emojis.
-Do not use hyphens or dash characters.
-Do not use dash style bullet points.
-Use numbered lists and clear headings.
-Use natural and professional language.
-Avoid generic AI style introductions.
-Make every section relevant to the destination.
-Clearly label all prices as estimates.
-Do not invent live hotel prices or booking availability.
-Do not claim to have checked real time weather or bookings.
-If the budget is insufficient, explain why.
-Keep the itinerary detailed but easy to understand.
+1. Create exactly {duration} daily itinerary entries.
+2. Make the itinerary relevant to {destination}.
+3. Use the user's budget and travel style.
+4. Include realistic activity durations and logical schedules.
+5. All costs must be numeric in {currency}.
+6. Budget categories must add up to estimated_total.
+7. remaining_budget must equal budget minus estimated_total.
+8. If budget is insufficient, clearly explain it.
+9. Never invent live hotel prices, booking availability or weather.
+10. Clearly treat costs as estimates.
+11. Avoid repeating the same activities.
+12. Use practical and specific travel recommendations.
+13. Do not use emojis.
+14. Use concise, professional language.
+15. Do not use markdown or text outside JSON.
+16. If exact travel information is unknown, explicitly say it is an estimate.
+17. Do not invent exact distances when unknown.
 """
 
     response = client.chat.completions.create(
-
         model=GROQ_MODEL,
-
         messages=[
             {
                 "role": "system",
                 "content": (
-                    "You are an experienced travel consultant. "
-                    "Create personalized, practical and naturally "
-                    "written travel itineraries."
+                    "You are a professional AI travel planner. "
+                    "Return accurate, structured JSON only. "
+                    "Never fabricate live prices or availability."
                 )
             },
             {
@@ -788,18 +627,404 @@ Keep the itinerary detailed but easy to understand.
                 "content": prompt
             }
         ],
-
-        max_tokens=3500,
-        temperature=0.6
+        response_format={"type": "json_object"},
+        max_tokens=6000,
+        temperature=0.4
     )
 
-    result = response.choices[0].message.content
+    content = response.choices[0].message.content
 
-    return clean_generated_text(result)
+    # Handle accidental markdown wrappers
+
+    content = re.sub(
+        r"^```(?:json)?\s*|\s*```$",
+        "",
+        content.strip(),
+        flags=re.IGNORECASE
+    )
+
+    return json.loads(content)
 
 
 # =====================================================
-# 8. GENERATE AND STORE RESULTS
+# 6. DISPLAY HELPERS
+# =====================================================
+
+def money(value):
+    try:
+        return f"{float(value):,.0f} {currency}"
+    except (ValueError, TypeError):
+        return "Not available"
+
+
+def display_list(items):
+
+    if not isinstance(items, list) or not items:
+        st.write("No information available.")
+        return
+
+    for index, item in enumerate(items, 1):
+        st.markdown(f"{index}. {item}")
+
+
+def section_heading(title, description=None):
+
+    st.markdown(
+        f'<div class="result-heading">{title}</div>',
+        unsafe_allow_html=True
+    )
+
+    if description:
+        st.markdown(
+            f'<div class="result-subtitle">{description}</div>',
+            unsafe_allow_html=True
+        )
+
+
+def display_card(content):
+
+    st.markdown(
+        f'<div class="result-card">{content}</div>',
+        unsafe_allow_html=True
+    )
+
+
+# =====================================================
+# 7. RESULT DISPLAY
+# =====================================================
+
+def show_results(data, details):
+
+    currency = details["currency"]
+
+    section_heading(
+        "Your Journey Overview",
+        "A complete snapshot of your personalized travel experience."
+    )
+
+    overview = data.get("overview", {})
+
+    with st.container(border=True):
+
+        st.markdown(f"## {overview.get('title', 'Your Journey')}")
+
+        st.write(overview.get("description", ""))
+
+        st.divider()
+
+        a, b, c = st.columns(3)
+
+        a.metric("Travelers", details["travelers"])
+        b.metric("Duration", f"{details['duration']} days")
+        c.metric("Travel style", details["travel_style"])
+
+        st.divider()
+
+        a, b = st.columns(2)
+
+        a.markdown("**Best time to visit**")
+        a.write(overview.get("best_time", "Not specified"))
+
+        b.markdown("**Travel distance**")
+        b.write(overview.get("travel_distance", "Not specified"))
+
+        st.markdown("**Transport overview**")
+        st.write(overview.get("transport_summary", ""))
+
+        st.markdown("**Journey highlights**")
+        display_list(overview.get("trip_highlights", []))
+
+    # -------------------------------------------------
+    # DAILY ITINERARY
+    # -------------------------------------------------
+
+    section_heading(
+        "Day by Day Itinerary",
+        "Your daily activities, timings, destinations and estimated expenses."
+    )
+
+    daily = data.get("daily_itinerary", [])
+
+    if not daily:
+        st.warning("The AI did not return a daily itinerary.")
+    else:
+
+        for day in daily:
+
+            with st.container(border=True):
+
+                st.markdown(
+                    f"### Day {day.get('day', '')}: {day.get('title', '')}"
+                )
+
+                st.caption(day.get("date", ""))
+
+                activities = day.get("activities", [])
+
+                if activities:
+
+                    df = pd.DataFrame([
+                        {
+                            "Time": item.get("time", ""),
+                            "Destination": item.get("place", ""),
+                            "Activity": item.get("activity", ""),
+                            "Duration": item.get("duration", ""),
+                            "Estimated Cost": money(
+                                item.get("estimated_cost", 0)
+                            )
+                        }
+                        for item in activities
+                    ])
+
+                    st.dataframe(
+                        df,
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+                col1, col2 = st.columns(2)
+
+                with col1:
+
+                    st.markdown("**Food recommendations**")
+                    display_list(
+                        day.get("food_recommendations", [])
+                    )
+
+                with col2:
+
+                    st.markdown("**Daily travel tip**")
+                    st.write(day.get("daily_tip", ""))
+
+                    st.metric(
+                        "Estimated daily expense",
+                        money(day.get("daily_estimated_cost", 0))
+                    )
+
+    # -------------------------------------------------
+    # BUDGET DASHBOARD
+    # -------------------------------------------------
+
+    section_heading(
+        "Budget Dashboard",
+        "Understand where your travel budget will be spent."
+    )
+
+    budget_data = data.get("budget", {})
+
+    with st.container(border=True):
+
+        st.markdown("### Estimated expense breakdown")
+
+        budget_items = [
+            ("Transportation", "transportation"),
+            ("Accommodation", "accommodation"),
+            ("Food", "food"),
+            ("Activities", "activities"),
+            ("Miscellaneous", "miscellaneous")
+        ]
+
+        budget_rows = [
+            {
+                "Expense category": label,
+                "Estimated cost": money(
+                    budget_data.get(key, 0)
+                )
+            }
+            for label, key in budget_items
+        ]
+
+        st.dataframe(
+            pd.DataFrame(budget_rows),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        c1, c2, c3 = st.columns(3)
+
+        c1.metric(
+            "Your budget",
+            money(details["budget"])
+        )
+
+        c2.metric(
+            "Estimated expenses",
+            money(budget_data.get("estimated_total", 0))
+        )
+
+        c3.metric(
+            "Remaining budget",
+            money(budget_data.get("remaining_budget", 0))
+        )
+
+        st.markdown("**Budget status**")
+
+        status = budget_data.get("budget_status", "Not specified")
+
+        if "within" in status.lower():
+            st.success(status)
+        elif "exceed" in status.lower() or "insufficient" in status.lower():
+            st.warning(status)
+        else:
+            st.info(status)
+
+        st.write(
+            budget_data.get("budget_explanation", "")
+        )
+
+    # -------------------------------------------------
+    # TRAVEL RECOMMENDATIONS
+    # -------------------------------------------------
+
+    section_heading(
+        "Travel Recommendations",
+        "Useful information to make your journey smoother."
+    )
+
+    recommendations = data.get("recommendations", {})
+
+    with st.container(border=True):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.markdown("### Transportation")
+            display_list(
+                recommendations.get("transportation", [])
+            )
+
+            st.markdown("### Accommodation")
+            display_list(
+                recommendations.get("accommodation", [])
+            )
+
+        with col2:
+
+            st.markdown("### Local travel tips")
+            display_list(
+                recommendations.get("local_tips", [])
+            )
+
+            st.markdown("### Safety advice")
+            display_list(
+                recommendations.get("safety", [])
+            )
+
+    # -------------------------------------------------
+    # PACKING CHECKLIST
+    # -------------------------------------------------
+
+    section_heading(
+        "Packing Checklist",
+        "Everything you should consider taking on your trip."
+    )
+
+    with st.container(border=True):
+
+        checklist = data.get("packing_checklist", [])
+
+        if checklist:
+
+            for item in checklist:
+                st.checkbox(str(item), key=f"packing_{checklist.index(item)}")
+
+        else:
+            st.write("No packing recommendations available.")
+
+    # -------------------------------------------------
+    # MONEY SAVING TIPS
+    # -------------------------------------------------
+
+    section_heading(
+        "Smart Money Saving Tips",
+        "Make the most of your available travel budget."
+    )
+
+    with st.container(border=True):
+
+        display_list(
+            data.get("money_saving_tips", [])
+        )
+
+    # -------------------------------------------------
+    # DOWNLOAD
+    # -------------------------------------------------
+
+    section_heading("Download Your Travel Plan")
+
+    download_data = {
+        "journey_overview": overview,
+        "daily_itinerary": daily,
+        "budget": budget_data,
+        "recommendations": recommendations,
+        "packing_checklist": data.get("packing_checklist", []),
+        "money_saving_tips": data.get("money_saving_tips", [])
+    }
+
+    st.download_button(
+        "Download Complete Travel Plan",
+        data=json.dumps(download_data, indent=4, ensure_ascii=False),
+        file_name="journey_studio_travel_plan.json",
+        mime="application/json",
+        use_container_width=True
+    )
+
+    markdown_text = f"""
+# {overview.get('title', 'My Travel Plan')}
+
+## Journey Overview
+
+{overview.get('description', '')}
+
+## Daily Itinerary
+
+"""
+
+    for day in daily:
+
+        markdown_text += f"\n### Day {day.get('day')}: {day.get('title')}\n"
+
+        for activity in day.get("activities", []):
+
+            markdown_text += (
+                f"\n**{activity.get('time')} | "
+                f"{activity.get('place')}**\n\n"
+                f"{activity.get('activity')}\n\n"
+                f"Duration: {activity.get('duration')}\n\n"
+                f"Estimated Cost: {money(activity.get('estimated_cost'))}\n"
+            )
+
+    markdown_text += "\n## Budget Breakdown\n"
+
+    for label, key in budget_items:
+        markdown_text += (
+            f"\n{label}: {money(budget_data.get(key, 0))}"
+        )
+
+    markdown_text += (
+        f"\n\nEstimated Total: "
+        f"{money(budget_data.get('estimated_total', 0))}"
+    )
+
+    markdown_text += (
+        f"\n\nRemaining Budget: "
+        f"{money(budget_data.get('remaining_budget', 0))}"
+    )
+
+    st.download_button(
+        "Download Readable Itinerary",
+        data=markdown_text,
+        file_name="my_travel_itinerary.md",
+        mime="text/markdown",
+        use_container_width=True
+    )
+
+
+# =====================================================
+# 8. GENERATE ITINERARY
 # =====================================================
 
 if "journey_result" not in st.session_state:
@@ -812,49 +1037,29 @@ if "journey_details" not in st.session_state:
 if submit:
 
     if not api_key:
-
-        st.error(
-            "Groq API key not found. Please configure GROQ_API_KEY."
-        )
+        st.error("GROQ_API_KEY is missing. Configure your API key first.")
 
     elif not origin.strip() or not destination.strip():
-
-        st.warning(
-            "Please enter both your starting location and destination."
-        )
+        st.warning("Please enter your starting location and destination.")
 
     elif not interests:
-
-        st.warning(
-            "Please select at least one travel interest."
-        )
+        st.warning("Please select at least one interest.")
 
     elif budget <= 0:
-
-        st.warning(
-            "Please enter a valid travel budget."
-        )
+        st.warning("Please enter a valid budget.")
 
     else:
 
-        with st.spinner("Crafting your personalized journey..."):
+        with st.spinner("Your personalized journey is being prepared..."):
 
             try:
 
-                result = generate_journey(
+                # Clear old result before generating a new one.
 
-                    origin=origin,
-                    destination=destination,
-                    start_date=start_date,
-                    duration=duration,
-                    budget=budget,
-                    currency=currency,
-                    travelers=travelers,
-                    travel_style=travel_style,
-                    interests=interests,
-                    additional_notes=additional_notes
+                st.session_state.journey_result = None
+                st.session_state.journey_details = None
 
-                )
+                result = generate_journey()
 
                 st.session_state.journey_result = result
 
@@ -869,88 +1074,32 @@ if submit:
                     "currency": currency
                 }
 
-            except Exception as error:
+                st.success("Your personalized itinerary is ready!")
 
+            except json.JSONDecodeError:
                 st.error(
-                    f"Unable to generate your itinerary: {error}"
+                    "The AI returned an invalid structured response. "
+                    "Please try generating your itinerary again."
                 )
 
+            except Exception as error:
+                st.error(f"Unable to generate itinerary: {error}")
+
 
 # =====================================================
-# 9. DISPLAY TRAVEL RESULTS
+# 9. SHOW SAVED RESULTS
 # =====================================================
 
-if st.session_state.journey_result:
-
-    details = st.session_state.journey_details
+if (
+    st.session_state.journey_result
+    and st.session_state.journey_details
+):
 
     st.divider()
 
-    st.markdown("""
-    <div class="section-title">Your travel itinerary</div>
-
-    <div class="section-description">
-    Your personalized journey, organized in one place.
-    </div>
-    """, unsafe_allow_html=True)
-
-    # Summary information
-
-    with st.container(border=True):
-
-        st.markdown(
-            f"### {details['origin']} to {details['destination']}"
-        )
-
-        st.caption(
-            f"{details['start_date']}  |  "
-            f"{details['duration']} days  |  "
-            f"{details['travelers']} travelers"
-        )
-
-        st.divider()
-
-        c1, c2, c3 = st.columns(3)
-
-        with c1:
-
-            st.metric(
-                "Total budget",
-                f"{details['budget']:,} {details['currency']}"
-            )
-
-        with c2:
-
-            st.metric(
-                "Trip duration",
-                f"{details['duration']} days"
-            )
-
-        with c3:
-
-            st.metric(
-                "Travel style",
-                details["travel_style"]
-            )
-
-    # Full itinerary
-
-    with st.container(border=True):
-
-        st.markdown("### Your complete travel plan")
-
-        st.markdown(
-            st.session_state.journey_result
-        )
-
-    # Download
-
-    st.download_button(
-        label="Download travel itinerary",
-        data=st.session_state.journey_result,
-        file_name="my_travel_itinerary.md",
-        mime="text/markdown",
-        use_container_width=True
+    show_results(
+        st.session_state.journey_result,
+        st.session_state.journey_details
     )
 
 
@@ -962,8 +1111,8 @@ st.divider()
 
 st.markdown("""
 <div class="footer">
-    Thoughtful planning for journeys worth remembering.
-    <br><br>
     JOURNEY STUDIO
+    <br><br>
+    Thoughtful planning for journeys worth remembering.
 </div>
 """, unsafe_allow_html=True)
