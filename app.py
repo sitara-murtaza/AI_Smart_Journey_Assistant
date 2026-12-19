@@ -1,4 +1,4 @@
-    with st.container(border=True):
+with st.container(border=True):
         st.markdown(f"### {details['origin']} to {details['destination']}")
         st.caption(
             f"{details['start_date']}  |  {details['duration']} days  |  "
