@@ -205,14 +205,27 @@ div[data-testid="stForm"] {
 }
 
 /* ==========================================
+   CLEAR AND VISIBLE INPUT LABELS
+========================================== */
+
+div[data-testid="stWidgetLabel"] p,
+div[data-testid="stWidgetLabel"] label,
+div[data-testid="stForm"] label p {
+    color: #263B35 !important;
+    opacity: 1 !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+}
+
+/* ==========================================
    TEXT INPUTS AND TEXT AREA
 ========================================== */
 
 div[data-testid="stTextInput"] input,
 div[data-testid="stTextArea"] textarea {
-    background-color: var(--white) !important;
-    color: var(--text) !important;
-    -webkit-text-fill-color: var(--text) !important;
+    background-color: #FFFFFF !important;
+    color: #263B35 !important;
+    -webkit-text-fill-color: #263B35 !important;
     border: 1px solid #CBD5D1 !important;
     border-radius: 8px !important;
     font-size: 14px !important;
@@ -225,100 +238,107 @@ div[data-testid="stTextArea"] textarea::placeholder {
     -webkit-text-fill-color: #78877F !important;
 }
 
+div[data-testid="stTextInput"] input:focus,
+div[data-testid="stTextArea"] textarea:focus {
+    border-color: #123B35 !important;
+    box-shadow: 0 0 0 1px #123B35 !important;
+}
+
 /* ==========================================
    NUMBER INPUT
 ========================================== */
 
 div[data-testid="stNumberInput"] input {
-    background-color: var(--white) !important;
-    color: var(--text) !important;
-    -webkit-text-fill-color: var(--text) !important;
+    background-color: #FFFFFF !important;
+    color: #263B35 !important;
+    -webkit-text-fill-color: #263B35 !important;
     border: 1px solid #CBD5D1 !important;
     border-radius: 8px !important;
     font-size: 14px !important;
 }
 
 div[data-testid="stNumberInput"] button {
-    background-color: var(--green) !important;
-    color: var(--white) !important;
-    border-color: var(--green) !important;
+    background-color: #FFFFFF !important;
+    color: #123B35 !important;
+    border-color: #CBD5D1 !important;
 }
 
 div[data-testid="stNumberInput"] button svg {
-    color: var(--white) !important;
-    fill: var(--white) !important;
+    color: #123B35 !important;
+    fill: #123B35 !important;
 }
 
 /* ==========================================
-   DATE INPUT - FOREST GREEN
+   DATE INPUT - WHITE BACKGROUND
 ========================================== */
 
 div[data-testid="stDateInput"] input,
 div[data-testid="stDateInput"] div[data-baseweb="input"] {
-    background-color: var(--green) !important;
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
-    border: 1px solid var(--green) !important;
+    background-color: #FFFFFF !important;
+    color: #263B35 !important;
+    -webkit-text-fill-color: #263B35 !important;
+    border: 1px solid #CBD5D1 !important;
     border-radius: 8px !important;
-    color-scheme: dark !important;
+    color-scheme: light !important;
     font-size: 14px !important;
 }
 
 div[data-testid="stDateInput"] input::placeholder {
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
-    opacity: 0.8 !important;
+    color: #78877F !important;
+    -webkit-text-fill-color: #78877F !important;
+    opacity: 1 !important;
 }
 
 div[data-testid="stDateInput"] button {
-    background-color: var(--green) !important;
-    color: var(--white) !important;
-    border-color: var(--green) !important;
+    background-color: #FFFFFF !important;
+    color: #123B35 !important;
+    border-color: #CBD5D1 !important;
 }
 
 div[data-testid="stDateInput"] button svg {
-    color: var(--white) !important;
-    fill: var(--white) !important;
+    color: #123B35 !important;
+    fill: #123B35 !important;
 }
 
 /* ==========================================
-   SELECTBOX - FOREST GREEN
+   SELECTBOX - WHITE BACKGROUND
 ========================================== */
 
 div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-    background-color: var(--green) !important;
-    border: 1px solid var(--green) !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #CBD5D1 !important;
     border-radius: 8px !important;
-    color: var(--white) !important;
+    color: #263B35 !important;
 }
 
 div[data-testid="stSelectbox"] div[data-baseweb="select"] span {
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
+    color: #263B35 !important;
+    -webkit-text-fill-color: #263B35 !important;
 }
 
 div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
-    color: var(--white) !important;
-    fill: var(--white) !important;
+    color: #123B35 !important;
+    fill: #123B35 !important;
 }
 
-/* Dropdown options menu */
+/* Dropdown options */
 
-div[data-baseweb="popover"] ul {
-    background-color: var(--green) !important;
+div[data-baseweb="popover"] {
+    background-color: #FFFFFF !important;
 }
 
+div[data-baseweb="popover"] ul,
 div[data-baseweb="popover"] li {
-    background-color: var(--green) !important;
-    color: var(--white) !important;
+    background-color: #FFFFFF !important;
+    color: #263B35 !important;
 }
 
 div[data-baseweb="popover"] li span {
-    color: var(--white) !important;
+    color: #263B35 !important;
 }
 
 div[data-baseweb="popover"] li:hover {
-    background-color: #20574D !important;
+    background-color: #EAF1ED !important;
 }
 
 /* ==========================================
@@ -900,7 +920,7 @@ def show_explore_page():
     """)
 
     search = st.text_input(
-        "Search a destination",
+        "Search Your Destination",
         placeholder="Enter a city or country...",
         key="destination_search"
     )
