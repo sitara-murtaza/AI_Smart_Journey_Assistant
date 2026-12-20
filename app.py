@@ -211,7 +211,7 @@ div[data-testid="stForm"] {
 div[data-testid="stWidgetLabel"] p,
 div[data-testid="stWidgetLabel"] label,
 div[data-testid="stForm"] label p {
-    color: #263B35 !important;
+    color: #228B22 !important;
     opacity: 1 !important;
     font-weight: 700 !important;
     font-size: 14px !important;
@@ -922,8 +922,7 @@ def show_explore_page():
     search = st.text_input(
         "Search Your Destination",
         placeholder="Enter a city or country...",
-        key="destination_search",
-        color="#263B35"
+        key="destination_search"
     )
 
     if st.button(
