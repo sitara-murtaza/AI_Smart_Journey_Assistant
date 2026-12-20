@@ -111,8 +111,7 @@ html, body, [class*="css"] {
 
 .block-container {
     max-width: 1250px;
-    padding-top: 1.5rem;
-    padding-bottom: 3rem;
+    padding: 1.5rem 2rem 3rem;
 }
 
 header[data-testid="stHeader"] {
@@ -130,15 +129,6 @@ header[data-testid="stHeader"] {
     color: var(--text) !important;
 }
 
-div[data-testid="stWidgetLabel"],
-div[data-testid="stWidgetLabel"] *,
-div[data-testid="stForm"] label,
-div[data-testid="stForm"] label p {
-    color: var(--text) !important;
-    opacity: 1 !important;
-    font-weight: 600 !important;
-}
-
 h1, h2, h3, h4, h5 {
     color: var(--dark-green) !important;
     font-family: 'DM Sans', sans-serif;
@@ -148,6 +138,18 @@ h1, h2, h3, h4, h5 {
     color: #64748B !important;
     font-size: 11px;
     margin-top: 2px;
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.brand-name {
+    font-size: 40px;
+    font-weight: 800;
+    color: #123B35 !important;
+    letter-spacing: 0.5px;
+    line-height: 1.15;
 }
 
 /* ==========================================
@@ -174,8 +176,6 @@ div.stButton > button span {
 div.stButton > button:hover {
     background-color: var(--gold) !important;
     border-color: var(--gold) !important;
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
 }
 
 div.stDownloadButton > button {
@@ -194,7 +194,7 @@ div.stDownloadButton > button span {
 }
 
 /* ==========================================
-   FORM CONTAINER
+   FORMS
 ========================================== */
 
 div[data-testid="stForm"] {
@@ -204,21 +204,80 @@ div[data-testid="stForm"] {
     padding: 23px;
 }
 
-/* ==========================================
-   INPUT VISIBILITY FIX
-========================================== */
+/* All widget labels */
 
-div[data-testid="stWidgetLabel"] p,
-div[data-testid="stWidgetLabel"] label,
+div[data-testid="stWidgetLabel"],
+div[data-testid="stWidgetLabel"] *,
+div[data-testid="stForm"] label,
 div[data-testid="stForm"] label p {
     color: #123B35 !important;
     -webkit-text-fill-color: #123B35 !important;
     opacity: 1 !important;
+    visibility: visible !important;
     font-weight: 700 !important;
     font-size: 14px !important;
 }
 
-/* Text input and textarea wrappers */
+/* ==========================================
+   SEARCH DESTINATION - STRONG VISIBILITY FIX
+========================================== */
+
+.st-key-destination_search {
+    width: 100% !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.st-key-destination_search label,
+.st-key-destination_search label p,
+.st-key-destination_search [data-testid="stWidgetLabel"],
+.st-key-destination_search [data-testid="stWidgetLabel"] p {
+    color: #123B35 !important;
+    -webkit-text-fill-color: #123B35 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    display: block !important;
+    margin-bottom: 7px !important;
+}
+
+.st-key-destination_search [data-baseweb="input"],
+.st-key-destination_search [data-baseweb="base-input"] {
+    background: #FFFFFF !important;
+    border: 1.5px solid #A8BDB3 !important;
+    border-radius: 10px !important;
+    min-height: 48px !important;
+    opacity: 1 !important;
+}
+
+.st-key-destination_search input {
+    background: #FFFFFF !important;
+    color: #123B35 !important;
+    -webkit-text-fill-color: #123B35 !important;
+    caret-color: #123B35 !important;
+    border-radius: 10px !important;
+    min-height: 46px !important;
+    font-size: 15px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.st-key-destination_search input::placeholder {
+    color: #78877F !important;
+    -webkit-text-fill-color: #78877F !important;
+    opacity: 1 !important;
+}
+
+.st-key-destination_search input:focus {
+    border-color: #123B35 !important;
+    box-shadow: 0 0 0 2px rgba(18,59,53,0.12) !important;
+}
+
+/* ==========================================
+   OTHER INPUTS
+========================================== */
 
 div[data-testid="stTextInput"] [data-baseweb="input"],
 div[data-testid="stTextArea"] [data-baseweb="textarea"],
@@ -228,8 +287,6 @@ div[data-testid="stDateInput"] [data-baseweb="input"] {
     border: 1px solid #CBD5D1 !important;
     border-radius: 8px !important;
 }
-
-/* Actual input fields */
 
 div[data-testid="stTextInput"] input,
 div[data-testid="stTextArea"] textarea,
@@ -244,8 +301,6 @@ div[data-testid="stDateInput"] input {
     opacity: 1 !important;
 }
 
-/* Placeholder */
-
 div[data-testid="stTextInput"] input::placeholder,
 div[data-testid="stTextArea"] textarea::placeholder {
     color: #78877F !important;
@@ -253,18 +308,13 @@ div[data-testid="stTextArea"] textarea::placeholder {
     opacity: 1 !important;
 }
 
-/* Focus */
-
 div[data-testid="stTextInput"] input:focus,
 div[data-testid="stTextArea"] textarea:focus {
-    background-color: #FFFFFF !important;
     border-color: #123B35 !important;
     box-shadow: 0 0 0 1px #123B35 !important;
 }
 
-/* ==========================================
-   NUMBER INPUT
-========================================== */
+/* Number input */
 
 div[data-testid="stNumberInput"] input {
     background: #FFFFFF !important;
@@ -285,9 +335,7 @@ div[data-testid="stNumberInput"] button svg {
     fill: #123B35 !important;
 }
 
-/* ==========================================
-   DATE INPUT
-========================================== */
+/* Date input */
 
 div[data-testid="stDateInput"] input,
 div[data-testid="stDateInput"] div[data-baseweb="input"] {
@@ -305,15 +353,7 @@ div[data-testid="stDateInput"] input::placeholder {
     opacity: 1 !important;
 }
 
-div[data-testid="stDateInput"] button {
-    background: #FFFFFF !important;
-    color: #123B35 !important;
-    border-color: #CBD5D1 !important;
-}
-
-/* ==========================================
-   SELECTBOX
-========================================== */
+/* Selectbox */
 
 div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
     background: #FFFFFF !important;
@@ -351,7 +391,7 @@ div[data-baseweb="popover"] li:hover {
 }
 
 /* ==========================================
-   FORM SUBMIT BUTTON
+   FORM SUBMIT
 ========================================== */
 
 div[data-testid="stFormSubmitButton"] button {
@@ -362,7 +402,6 @@ div[data-testid="stFormSubmitButton"] button {
     border-radius: 9px !important;
     min-height: 48px !important;
     font-weight: 700 !important;
-    transition: all .2s ease !important;
 }
 
 div[data-testid="stFormSubmitButton"] button p,
@@ -418,7 +457,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
 }
 
 /* ==========================================
-   DESTINATIONS
+   DESTINATION CARDS
 ========================================== */
 
 .destination-card {
@@ -531,7 +570,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
 }
 
 /* ==========================================
-   TABLES AND RESULTS
+   TABLES
 ========================================== */
 
 .stDataFrame {
@@ -563,25 +602,15 @@ div[data-testid="stMarkdownContainer"] td {
         max-width: 100% !important;
     }
 
-    /* Keep columns side-by-side when space allows */
-
-    div[data-testid="stHorizontalBlock"] {
-        flex-wrap: wrap !important;
-        gap: 10px !important;
-        align-items: flex-start !important;
-    }
-
-    div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
-        min-width: 0 !important;
-        width: auto !important;
-        flex: 1 1 0 !important;
-    }
-
     /* Header */
 
+    .brand-name {
+        font-size: 27px !important;
+        line-height: 1.2 !important;
+    }
+
     .brand-tagline {
-        font-size: 11px !important;
-        margin-top: 2px !important;
+        font-size: 10px !important;
     }
 
     /* Hero */
@@ -643,11 +672,32 @@ div[data-testid="stMarkdownContainer"] td {
     div[data-testid="stForm"] label p {
         color: #123B35 !important;
         opacity: 1 !important;
+        visibility: visible !important;
         font-size: 13px !important;
         font-weight: 700 !important;
     }
 
-    /* Input visibility */
+    /* Search widget */
+
+    .st-key-destination_search label,
+    .st-key-destination_search label p,
+    .st-key-destination_search [data-testid="stWidgetLabel"] {
+        color: #123B35 !important;
+        -webkit-text-fill-color: #123B35 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        font-size: 14px !important;
+    }
+
+    .st-key-destination_search input {
+        min-height: 45px !important;
+        font-size: 14px !important;
+        background: #FFFFFF !important;
+        color: #123B35 !important;
+        -webkit-text-fill-color: #123B35 !important;
+    }
+
+    /* All inputs */
 
     div[data-testid="stTextInput"] [data-baseweb="input"],
     div[data-testid="stNumberInput"] [data-baseweb="input"],
@@ -710,13 +760,13 @@ div[data-testid="stMarkdownContainer"] td {
     }
 
     .destination-card img {
-        height: 180px !important;
+        height: 150px !important;
         width: 100% !important;
         object-fit: cover !important;
     }
 
     .destination-info {
-        padding: 12px !important;
+        padding: 10px !important;
     }
 
     /* Feature cards */
@@ -749,15 +799,15 @@ div[data-testid="stMarkdownContainer"] td {
     }
 }
 
-/* ==========================================
-   SMALL MOBILE SCREENS
-========================================== */
-
 @media screen and (max-width: 400px) {
 
     .block-container {
         padding-left: 10px !important;
         padding-right: 10px !important;
+    }
+
+    .brand-name {
+        font-size: 23px !important;
     }
 
     .hero {
@@ -777,7 +827,7 @@ div[data-testid="stMarkdownContainer"] td {
     }
 
     .destination-card img {
-        height: 155px !important;
+        height: 135px !important;
     }
 }
 
@@ -804,17 +854,9 @@ def show_header():
                 st.warning("Please add logo.webp beside app.py")
 
         with text_col:
+
             st.markdown(
-                """
-                <div style="
-                    font-size: 40px;
-                    font-weight: 800;
-                    color: #123b35;
-                    letter-spacing: 0.5px;
-                ">
-                    MUSAFIRLY
-                </div>
-                """,
+                '<div class="brand-name">MUSAFIRLY</div>',
                 unsafe_allow_html=True
             )
 
@@ -883,7 +925,7 @@ def show_destination_cards(destinations):
 
                 st.html(f"""
                 <div class="destination-card">
-                    <img src="{image_url}">
+                    <img src="{image_url}" alt="{escape(city)}">
                     <div class="destination-info">
                         <h3>{escape(city)}</h3>
                         <p>{escape(country)}</p>
@@ -992,10 +1034,14 @@ def show_explore_page():
     </div>
     """)
 
+    # Keep the native Streamlit label visible.
+    # The CSS targets this widget using its unique key.
+
     search = st.text_input(
         "Search Your Destination",
         placeholder="Enter a city or country...",
-        key="destination_search"
+        key="destination_search",
+        label_visibility="visible"
     )
 
     if st.button(
