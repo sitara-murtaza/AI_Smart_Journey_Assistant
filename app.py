@@ -154,27 +154,37 @@ h1, h2, h3, h4, h5 {
 /* BUTTONS */
 
 div.stButton > button {
-    background: var(--green) !important;
-    color: white !important;
-    border: 1px solid var(--green) !important;
-    border-radius: 9px;
-    font-weight: 600;
-    min-height: 42px;
-    transition: all .2s ease;
+    background-color: #174e43 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #174e43 !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    min-height: 42px !important;
+    transition: all 0.2s ease !important;
 }
 
+/* Keep button text white */
+div.stButton > button p,
+div.stButton > button span {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Hover effect */
 div.stButton > button:hover {
-    background: var(--gold) !important;
-    border-color: var(--gold) !important;
-    color: white !important;
+    background-color: #d49a55 !important;
+    border-color: #d49a55 !important;
+    color: #ffffff !important;
 }
 
+/* Download button */
 div.stDownloadButton > button {
-    background: var(--green) !important;
-    color: white !important;
-    border-radius: 9px;
-    border: none;
-    min-height: 45px;
+    background-color: #174e43 !important;
+    color: #ffffff !important;
+    border-radius: 9px !important;
+    border: none !important;
+    min-height: 45px !important;
 }
 
 /* FORM */
