@@ -211,7 +211,7 @@ div[data-testid="stForm"] {
 div[data-testid="stWidgetLabel"] p,
 div[data-testid="stWidgetLabel"] label,
 div[data-testid="stForm"] label p {
-    color: #228B22 !important;
+    color: #06402B !important;
     opacity: 1 !important;
     font-weight: 700 !important;
     font-size: 14px !important;
