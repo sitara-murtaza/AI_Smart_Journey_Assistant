@@ -120,21 +120,28 @@ header[data-testid="stHeader"] {
 
 /* GENERAL TEXT VISIBILITY */
 
-.stMarkdown,
-.stMarkdown p,
-.stMarkdown li,
-.stMarkdown label,
-.stText,
+.stApp,
+.stApp p,
+.stApp label,
+.stApp span {
+    color: #263b35;
+}
+
 div[data-testid="stWidgetLabel"],
-div[data-testid="stWidgetLabel"] p,
-div[data-testid="stWidgetLabel"] label,
-.stRadio label,
-.stCheckbox label {
-    color: var(--text) !important;
+div[data-testid="stWidgetLabel"] *,
+div[data-testid="stForm"] label,
+div[data-testid="stForm"] label p {
+    color: #263b35 !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stMarkdownContainer"] p {
+    color: #263b35 !important;
 }
 
 h1, h2, h3, h4, h5 {
-    color: var(--dark-green) !important;
+    color: #123b35 !important;
     font-family: 'DM Sans', sans-serif;
 }
 
@@ -179,39 +186,70 @@ div[data-testid="stForm"] {
     padding: 23px;
 }
 
-/* INPUT FIELDS */
+/* INPUT FIELDS - CONSISTENT WHITE DESIGN */
 
 div[data-testid="stTextInput"] input,
 div[data-testid="stNumberInput"] input,
 div[data-testid="stDateInput"] input,
 div[data-testid="stTextArea"] textarea {
-    background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #263b35 !important;
+    -webkit-text-fill-color: #263b35 !important;
     border: 1px solid #cbd5d1 !important;
     border-radius: 8px !important;
     font-size: 14px !important;
-    -webkit-text-fill-color: #263b35 !important;
+    opacity: 1 !important;
 }
+
+/* Input placeholders */
 
 div[data-testid="stTextInput"] input::placeholder,
 div[data-testid="stTextArea"] textarea::placeholder {
     color: #78877f !important;
-    opacity: 1 !important;
     -webkit-text-fill-color: #78877f !important;
+    opacity: 1 !important;
 }
 
-div[data-testid="stSelectbox"] div[data-baseweb="select"] {
-    background: white !important;
+/* Dropdown background */
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+    background-color: #ffffff !important;
+    border-color: #cbd5d1 !important;
     color: #263b35 !important;
 }
 
-div[data-testid="stSelectbox"] div[data-baseweb="select"] * {
+/* Dropdown text */
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] span {
     color: #263b35 !important;
 }
 
-div[data-testid="stNumberInput"] button,
+/* Number input buttons */
+
+div[data-testid="stNumberInput"] button {
+    background-color: #f1f5f3 !important;
+    color: #174e43 !important;
+    border-color: #cbd5d1 !important;
+}
+
+/* Date picker */
+
+div[data-testid="stDateInput"] input {
+    background-color: #ffffff !important;
+    color: #263b35 !important;
+}
+
+/* Date picker icon */
+
 div[data-testid="stDateInput"] button {
-    color: var(--green) !important;
+    color: #174e43 !important;
+    background-color: #ffffff !important;
+}
+
+/* Text area */
+
+div[data-testid="stTextArea"] textarea {
+    min-height: 100px !important;
 }
 
 /* TITLES */
