@@ -274,7 +274,30 @@ div[data-testid="stForm"] label p {
     border-color: #123B35 !important;
     box-shadow: 0 0 0 2px rgba(18,59,53,0.12) !important;
 }
+/* Fix dark grey background while typing */
 
+.st-key-destination_search input,
+.st-key-destination_search input:focus,
+.st-key-destination_search input:hover,
+.st-key-destination_search input:active,
+.st-key-destination_search input:autofill,
+.st-key-destination_search input:-webkit-autofill,
+.st-key-destination_search input:-webkit-autofill:hover,
+.st-key-destination_search input:-webkit-autofill:focus {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #123B35 !important;
+    -webkit-text-fill-color: #123B35 !important;
+    caret-color: #123B35 !important;
+    box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    transition: background-color 999999s ease-in-out 0s !important;
+}
+
+.st-key-destination_search [data-baseweb="input"],
+.st-key-destination_search [data-baseweb="base-input"] {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+}
 /* ==========================================
    OTHER INPUTS
 ========================================== */
