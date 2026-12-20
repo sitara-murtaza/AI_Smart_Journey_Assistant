@@ -91,12 +91,13 @@ st.html("""
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 
 :root {
-    --green: #174e43;
-    --dark-green: #123b35;
-    --gold: #d49a55;
-    --text: #263b35;
-    --muted: #64748b;
-    --background: #f8fafc;
+    --green: #123B35;
+    --dark-green: #0C2F2B;
+    --gold: #D49A55;
+    --text: #263B35;
+    --muted: #64748B;
+    --background: #F8FAFC;
+    --white: #FFFFFF;
 }
 
 html, body, [class*="css"] {
@@ -118,151 +119,237 @@ header[data-testid="stHeader"] {
     background: transparent;
 }
 
-/* GENERAL TEXT VISIBILITY */
+/* ==========================================
+   GENERAL TEXT VISIBILITY
+========================================== */
 
-.stApp,
-.stApp p,
-.stApp label,
-.stApp span {
-    color: #263b35;
+.stMarkdown,
+.stMarkdown p,
+.stMarkdown li,
+.stText {
+    color: var(--text) !important;
 }
 
 div[data-testid="stWidgetLabel"],
 div[data-testid="stWidgetLabel"] *,
 div[data-testid="stForm"] label,
 div[data-testid="stForm"] label p {
-    color: #263b35 !important;
+    color: var(--text) !important;
     opacity: 1 !important;
     font-weight: 600 !important;
 }
 
-div[data-testid="stMarkdownContainer"] p {
-    color: #263b35 !important;
-}
-
 h1, h2, h3, h4, h5 {
-    color: #123b35 !important;
+    color: var(--dark-green) !important;
     font-family: 'DM Sans', sans-serif;
 }
 
 .brand-tagline {
-    color: #64748b !important;
+    color: #64748B !important;
     font-size: 11px;
     margin-top: 2px;
 }
 
-/* BUTTONS */
+/* ==========================================
+   BUTTONS
+========================================== */
 
 div.stButton > button {
-    background-color: #174e43 !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    border: 1px solid #174e43 !important;
+    background-color: var(--green) !important;
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+    border: 1px solid var(--green) !important;
     border-radius: 9px !important;
     font-weight: 600 !important;
-    min-height: 42px !important;
-    transition: all 0.2s ease !important;
+    min-height: 42px;
+    transition: all .2s ease;
 }
 
-/* Keep button text white */
 div.stButton > button p,
 div.stButton > button span {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
 }
 
-/* Hover effect */
 div.stButton > button:hover {
-    background-color: #d49a55 !important;
-    border-color: #d49a55 !important;
-    color: #ffffff !important;
+    background-color: var(--gold) !important;
+    border-color: var(--gold) !important;
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
 }
 
-/* Download button */
 div.stDownloadButton > button {
-    background-color: #174e43 !important;
-    color: #ffffff !important;
+    background-color: var(--green) !important;
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
     border-radius: 9px !important;
-    border: none !important;
-    min-height: 45px !important;
+    border: 1px solid var(--green) !important;
+    min-height: 45px;
 }
 
-/* FORM */
+div.stDownloadButton > button p,
+div.stDownloadButton > button span {
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+}
+
+/* ==========================================
+   FORM CONTAINER
+========================================== */
 
 div[data-testid="stForm"] {
-    background: white !important;
-    border: 1px solid #e5e9ed;
+    background: var(--white) !important;
+    border: 1px solid #E5E9ED;
     border-radius: 15px;
     padding: 23px;
 }
 
-/* INPUT FIELDS - CONSISTENT WHITE DESIGN */
+/* ==========================================
+   TEXT INPUTS AND TEXT AREA
+========================================== */
 
 div[data-testid="stTextInput"] input,
-div[data-testid="stNumberInput"] input,
-div[data-testid="stDateInput"] input,
 div[data-testid="stTextArea"] textarea {
-    background-color: #ffffff !important;
-    color: #263b35 !important;
-    -webkit-text-fill-color: #263b35 !important;
-    border: 1px solid #cbd5d1 !important;
+    background-color: var(--white) !important;
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    border: 1px solid #CBD5D1 !important;
     border-radius: 8px !important;
     font-size: 14px !important;
-    opacity: 1 !important;
 }
-
-/* Input placeholders */
 
 div[data-testid="stTextInput"] input::placeholder,
 div[data-testid="stTextArea"] textarea::placeholder {
-    color: #78877f !important;
-    -webkit-text-fill-color: #78877f !important;
+    color: #78877F !important;
     opacity: 1 !important;
+    -webkit-text-fill-color: #78877F !important;
 }
 
-/* Dropdown background */
+/* ==========================================
+   NUMBER INPUT
+========================================== */
 
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-    background-color: #ffffff !important;
-    border-color: #cbd5d1 !important;
-    color: #263b35 !important;
+div[data-testid="stNumberInput"] input {
+    background-color: var(--white) !important;
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    border: 1px solid #CBD5D1 !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
 }
-
-/* Dropdown text */
-
-div[data-testid="stSelectbox"] div[data-baseweb="select"] span {
-    color: #263b35 !important;
-}
-
-/* Number input buttons */
 
 div[data-testid="stNumberInput"] button {
-    background-color: #f1f5f3 !important;
-    color: #174e43 !important;
-    border-color: #cbd5d1 !important;
+    background-color: var(--green) !important;
+    color: var(--white) !important;
+    border-color: var(--green) !important;
 }
 
-/* Date picker */
-
-div[data-testid="stDateInput"] input {
-    background-color: #ffffff !important;
-    color: #263b35 !important;
+div[data-testid="stNumberInput"] button svg {
+    color: var(--white) !important;
+    fill: var(--white) !important;
 }
 
-/* Date picker icon */
+/* ==========================================
+   DATE INPUT - FOREST GREEN
+========================================== */
+
+div[data-testid="stDateInput"] input,
+div[data-testid="stDateInput"] div[data-baseweb="input"] {
+    background-color: var(--green) !important;
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+    border: 1px solid var(--green) !important;
+    border-radius: 8px !important;
+    color-scheme: dark !important;
+    font-size: 14px !important;
+}
+
+div[data-testid="stDateInput"] input::placeholder {
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+    opacity: 0.8 !important;
+}
 
 div[data-testid="stDateInput"] button {
-    color: #174e43 !important;
-    background-color: #ffffff !important;
+    background-color: var(--green) !important;
+    color: var(--white) !important;
+    border-color: var(--green) !important;
 }
 
-/* Text area */
-
-div[data-testid="stTextArea"] textarea {
-    min-height: 100px !important;
+div[data-testid="stDateInput"] button svg {
+    color: var(--white) !important;
+    fill: var(--white) !important;
 }
 
-/* TITLES */
+/* ==========================================
+   SELECTBOX - FOREST GREEN
+========================================== */
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+    background-color: var(--green) !important;
+    border: 1px solid var(--green) !important;
+    border-radius: 8px !important;
+    color: var(--white) !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] span {
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
+    color: var(--white) !important;
+    fill: var(--white) !important;
+}
+
+/* Dropdown options menu */
+
+div[data-baseweb="popover"] ul {
+    background-color: var(--green) !important;
+}
+
+div[data-baseweb="popover"] li {
+    background-color: var(--green) !important;
+    color: var(--white) !important;
+}
+
+div[data-baseweb="popover"] li span {
+    color: var(--white) !important;
+}
+
+div[data-baseweb="popover"] li:hover {
+    background-color: #20574D !important;
+}
+
+/* ==========================================
+   FORM SUBMIT BUTTON
+========================================== */
+
+div[data-testid="stFormSubmitButton"] button {
+    background-color: var(--green) !important;
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+    border: 1px solid var(--green) !important;
+    border-radius: 9px !important;
+    min-height: 48px !important;
+    font-weight: 700 !important;
+    transition: all .2s ease !important;
+}
+
+div[data-testid="stFormSubmitButton"] button p,
+div[data-testid="stFormSubmitButton"] button span {
+    color: var(--white) !important;
+    -webkit-text-fill-color: var(--white) !important;
+}
+
+div[data-testid="stFormSubmitButton"] button:hover {
+    background-color: var(--gold) !important;
+    border-color: var(--gold) !important;
+}
+
+/* ==========================================
+   TITLES
+========================================== */
 
 .section-title {
     font-family: 'Playfair Display', serif;
@@ -277,33 +364,37 @@ div[data-testid="stTextArea"] textarea {
     margin-bottom: 20px;
 }
 
-/* HERO */
+/* ==========================================
+   HERO
+========================================== */
 
 .hero {
-    background: linear-gradient(110deg, #0c2f2b, #185348);
+    background: linear-gradient(110deg, #0C2F2B, #185348);
     padding: 65px 45px;
     border-radius: 20px;
-    color: white;
+    color: var(--white);
     margin: 20px 0 35px;
 }
 
 .hero h1 {
     font-family: 'Playfair Display', serif;
     font-size: 46px;
-    color: white !important;
+    color: var(--white) !important;
 }
 
 .hero p {
-    color: #e1eee9 !important;
+    color: #E1EEE9 !important;
     line-height: 1.8;
     max-width: 650px;
 }
 
-/* DESTINATIONS */
+/* ==========================================
+   DESTINATIONS
+========================================== */
 
 .destination-card {
-    background: white;
-    border: 1px solid #e8edf0;
+    background: var(--white);
+    border: 1px solid #E8EDF0;
     border-radius: 13px;
     overflow: hidden;
     margin-bottom: 8px;
@@ -330,7 +421,9 @@ div[data-testid="stTextArea"] textarea {
     font-size: 12px;
 }
 
-/* PLANNER IMAGE */
+/* ==========================================
+   PLANNER IMAGE
+========================================== */
 
 .travel-intro {
     min-height: 610px;
@@ -354,28 +447,30 @@ div[data-testid="stTextArea"] textarea {
 .travel-intro h2 {
     font-family: 'Playfair Display', serif;
     font-size: 35px;
-    color: white !important;
+    color: var(--white) !important;
 }
 
 .travel-intro p,
 .travel-intro li {
-    color: #e4eee9 !important;
+    color: #E4EEE9 !important;
     font-size: 13px;
     line-height: 1.9;
 }
 
 .travel-intro .eyebrow {
-    color: #e6bd83 !important;
+    color: #E6BD83 !important;
     letter-spacing: 2px;
     font-size: 11px;
     font-weight: 700;
 }
 
-/* FEATURE CARDS */
+/* ==========================================
+   FEATURE CARDS
+========================================== */
 
 .feature-box {
-    background: white;
-    border: 1px solid #e5e9ed;
+    background: var(--white);
+    border: 1px solid #E5E9ED;
     border-radius: 12px;
     padding: 20px;
     min-height: 125px;
@@ -392,7 +487,9 @@ div[data-testid="stTextArea"] textarea {
     line-height: 1.7;
 }
 
-/* FOOTER */
+/* ==========================================
+   FOOTER
+========================================== */
 
 .footer {
     text-align: center;
@@ -400,10 +497,12 @@ div[data-testid="stTextArea"] textarea {
     font-size: 12px;
     padding: 25px 0;
     margin-top: 40px;
-    border-top: 1px solid #e5e9ed;
+    border-top: 1px solid #E5E9ED;
 }
 
-/* TABLES AND RESULTS */
+/* ==========================================
+   TABLES AND RESULTS
+========================================== */
 
 .stDataFrame {
     width: 100%;
@@ -416,14 +515,16 @@ div[data-testid="stMarkdownContainer"] table {
 
 div[data-testid="stMarkdownContainer"] th {
     background: var(--green) !important;
-    color: white !important;
+    color: var(--white) !important;
 }
 
 div[data-testid="stMarkdownContainer"] td {
     color: var(--text) !important;
 }
 
-/* MOBILE RESPONSIVE DESIGN */
+/* ==========================================
+   MOBILE RESPONSIVE DESIGN
+========================================== */
 
 @media screen and (max-width: 768px) {
 
@@ -432,7 +533,6 @@ div[data-testid="stMarkdownContainer"] td {
         max-width: 100% !important;
     }
 
-    /* Stack columns vertically on phones */
     div[data-testid="stHorizontalBlock"] {
         flex-wrap: wrap !important;
         gap: 12px !important;
@@ -444,12 +544,10 @@ div[data-testid="stMarkdownContainer"] td {
         flex: 1 1 100% !important;
     }
 
-    /* Header */
     .brand-tagline {
         font-size: 11px !important;
     }
 
-    /* Hero */
     .hero {
         padding: 32px 22px !important;
         margin: 12px 0 25px !important;
@@ -466,7 +564,6 @@ div[data-testid="stMarkdownContainer"] td {
         line-height: 1.7 !important;
     }
 
-    /* Headings */
     .section-title {
         font-size: 25px !important;
         line-height: 1.35 !important;
@@ -490,16 +587,18 @@ div[data-testid="stMarkdownContainer"] td {
         font-size: 19px !important;
     }
 
-    /* Form */
     div[data-testid="stForm"] {
         padding: 16px 13px !important;
         border-radius: 12px !important;
         width: 100% !important;
     }
 
-    div[data-testid="stWidgetLabel"] p,
-    div[data-testid="stWidgetLabel"] label {
-        color: #263b35 !important;
+    div[data-testid="stWidgetLabel"],
+    div[data-testid="stWidgetLabel"] *,
+    div[data-testid="stForm"] label,
+    div[data-testid="stForm"] label p {
+        color: var(--text) !important;
+        opacity: 1 !important;
         font-size: 13px !important;
         font-weight: 600 !important;
     }
@@ -512,7 +611,12 @@ div[data-testid="stMarkdownContainer"] td {
         font-size: 14px !important;
     }
 
-    /* Planner image */
+    div[data-testid="stFormSubmitButton"] button {
+        width: 100% !important;
+        min-height: 48px !important;
+        font-size: 14px !important;
+    }
+
     .travel-intro {
         min-height: 350px !important;
         padding: 23px !important;
@@ -528,26 +632,22 @@ div[data-testid="stMarkdownContainer"] td {
         font-size: 13px !important;
     }
 
-    /* Destination images */
     .destination-card img {
         height: 190px !important;
     }
 
-    /* Feature boxes */
     .feature-box {
         min-height: auto !important;
         padding: 17px !important;
         margin-bottom: 8px !important;
     }
 
-    /* Buttons */
     div.stButton > button,
     div.stDownloadButton > button {
         min-height: 45px !important;
         font-size: 14px !important;
     }
 
-    /* Results */
     div[data-testid="stMarkdownContainer"] {
         overflow-wrap: anywhere;
     }
@@ -564,7 +664,9 @@ div[data-testid="stMarkdownContainer"] td {
     }
 }
 
-/* SMALL MOBILE SCREENS */
+/* ==========================================
+   SMALL MOBILE SCREENS
+========================================== */
 
 @media screen and (max-width: 400px) {
 
@@ -1414,7 +1516,6 @@ def generate_pdf(content, departure, destination):
             line
         )
 
-        # Also recognize numbered bold Markdown headings.
         bold_heading = re.match(
             r'^\*\*(\d+\.\s+.*?)\*\*$',
             line
