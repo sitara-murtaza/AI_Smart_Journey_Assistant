@@ -922,7 +922,8 @@ def show_explore_page():
     search = st.text_input(
         "Search Your Destination",
         placeholder="Enter a city or country...",
-        key="destination_search"
+        key="destination_search",
+        color="#263B35"
     )
 
     if st.button(
