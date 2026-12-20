@@ -1,257 +1,4 @@
-
-import os
-import io
-import re
-from datetime import date, timedelta
-from xml.sax.saxutils import escape
-
-import streamlit as st
-from groq import Groq
-from dotenv import load_dotenv
-
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table,
-    TableStyle, HRFlowable
-)
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
-
-load_dotenv()
-
-# ==========================================
-# CONFIGURATION
-# ==========================================
-
-st.set_page_config(
-    page_title="Musafirly | AI Smart Journey Assistant",
-    page_icon="logo.webp",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
-
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-
-POPULAR_DESTINATIONS = [
-    ("Paris", "France", "photo-1502602898657-3e91760cbb34"),
-    ("Santorini", "Greece", "photo-1570077188670-e3a8d69ac5ff"),
-    ("Tokyo", "Japan", "photo-1540959733332-eab4deabeeaf"),
-    ("Dubai", "UAE", "photo-1512453979798-5ea266f8880c"),
-    ("Rome", "Italy", "photo-1552832230-c0197dd311b5"),
-    ("Istanbul", "Turkey", "photo-1524231757912-21f4fe3a7200"),
-    ("Interlaken", "Switzerland", "photo-1531366936337-7c912a4589a7"),
-    ("Malé", "Maldives", "photo-1514282401047-d79a71a590e8")
-]
-
-# ==========================================
-# SESSION STATE
-# ==========================================
-
-defaults = {
-    "page": "home",
-    "selected_destination": "",
-    "travel_result": "",
-    "trip_data": {},
-    "history": []
-}
-
-for key, value in defaults.items():
-    if key not in st.session_state:
-        st.session_state[key] = value
-
-
-def navigate(page):
-    current = st.session_state.page
-
-    if current != page:
-        st.session_state.history.append(current)
-
-    st.session_state.page = page
-    st.rerun()
-
-
-def go_back():
-    if st.session_state.history:
-        previous = st.session_state.history.pop()
-        st.session_state.page = previous
-    else:
-        st.session_state.page = "home"
-
-    st.rerun()
-
-
-# ==========================================
-# RESPONSIVE CSS
-# ==========================================
-
-st.html("""
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
-
-:root {
-    --green: #123B35;
-    --dark-green: #0C2F2B;
-    --gold: #D49A55;
-    --text: #263B35;
-    --muted: #64748B;
-    --background: #F8FAFC;
-    --white: #FFFFFF;
-}
-
-html, body, [class*="css"] {
-    font-family: 'DM Sans', sans-serif !important;
-}
-
-.stApp {
-    background: var(--background);
-    color: var(--text) !important;
-}
-
-.block-container {
-    max-width: 1250px;
-    padding-top: 1.5rem;
-    padding-bottom: 3rem;
-}
-
-header[data-testid="stHeader"] {
-    background: transparent;
-}
-
-/* ==========================================
-   GENERAL TEXT VISIBILITY
-========================================== */
-
-.stMarkdown,
-.stMarkdown p,
-.stMarkdown li,
-.stText {
-    color: var(--text) !important;
-}
-
-div[data-testid="stWidgetLabel"],
-div[data-testid="stWidgetLabel"] *,
-div[data-testid="stForm"] label,
-div[data-testid="stForm"] label p {
-    color: var(--text) !important;
-    opacity: 1 !important;
-    font-weight: 600 !important;
-}
-
-h1, h2, h3, h4, h5 {
-    color: var(--dark-green) !important;
-    font-family: 'DM Sans', sans-serif;
-}
-
-.brand-tagline {
-    color: #64748B !important;
-    font-size: 11px;
-    margin-top: 2px;
-}
-
-/* ==========================================
-   BUTTONS
-========================================== */
-
-div.stButton > button {
-    background-color: var(--green) !important;
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
-    border: 1px solid var(--green) !important;
-    border-radius: 9px !important;
-    font-weight: 600 !important;
-    min-height: 42px;
-    transition: all .2s ease;
-}
-
-div.stButton > button p,
-div.stButton > button span {
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
-}
-
-div.stButton > button:hover {
-    background-color: var(--gold) !important;
-    border-color: var(--gold) !important;
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
-}
-
-div.stDownloadButton > button {
-    background-color: var(--green) !important;
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
-    border-radius: 9px !important;
-    border: 1px solid var(--green) !important;
-    min-height: 45px;
-}
-
-div.stDownloadButton > button p,
-div.stDownloadButton > button span {
-    color: var(--white) !important;
-    -webkit-text-fill-color: var(--white) !important;
-}
-
-/* ==========================================
-   FORM CONTAINER
-========================================== */
-
-div[data-testid="stForm"] {
-    background: var(--white) !important;
-    border: 1px solid #E5E9ED;
-    border-radius: 15px;
-    padding: 23px;
-}
-
-/* ==========================================
-   CLEAR AND VISIBLE INPUT LABELS
-========================================== */
-
-div[data-testid="stWidgetLabel"] p,
-div[data-testid="stWidgetLabel"] label,
-div[data-testid="stForm"] label p {
-    color: #06402B !important;
-    opacity: 1 !important;
-    font-weight: 700 !important;
-    font-size: 14px !important;
-}
-
-/* ==========================================
-   TEXT INPUTS AND TEXT AREA
-========================================== */
-
-div[data-testid="stTextInput"] input,
-div[data-testid="stTextArea"] textarea {
-    background-color: #FFFFFF !important;
-    color: #263B35 !important;
-    -webkit-text-fill-color: #263B35 !important;
-    border: 1px solid #CBD5D1 !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-}
-
-div[data-testid="stTextInput"] input::placeholder,
-div[data-testid="stTextArea"] textarea::placeholder {
-    color: #78877F !important;
-    opacity: 1 !important;
-    -webkit-text-fill-color: #78877F !important;
-}
-
-div[data-testid="stTextInput"] input:focus,
-div[data-testid="stTextArea"] textarea:focus {
-    border-color: #123B35 !important;
-    box-shadow: 0 0 0 1px #123B35 !important;
-}
-
-/* ==========================================
-   NUMBER INPUT
-========================================== */
-
-div[data-testid="stNumberInput"] input {
-    background-color: #FFFFFF !important;
-    color: #263B35 !important;
-    -webkit-text-fill-color: #263B35 !important;
+```python
     border: 1px solid #CBD5D1 !important;
     border-radius: 8px !important;
     font-size: 14px !important;
@@ -268,10 +15,7 @@ div[data-testid="stNumberInput"] button svg {
     fill: #123B35 !important;
 }
 
-/* ==========================================
-   DATE INPUT - WHITE BACKGROUND
-========================================== */
-
+/* DATE INPUT */
 div[data-testid="stDateInput"] input,
 div[data-testid="stDateInput"] div[data-baseweb="input"] {
     background-color: #FFFFFF !important;
@@ -300,10 +44,7 @@ div[data-testid="stDateInput"] button svg {
     fill: #123B35 !important;
 }
 
-/* ==========================================
-   SELECTBOX - WHITE BACKGROUND
-========================================== */
-
+/* SELECTBOX */
 div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
     background-color: #FFFFFF !important;
     border: 1px solid #CBD5D1 !important;
@@ -320,8 +61,6 @@ div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
     color: #123B35 !important;
     fill: #123B35 !important;
 }
-
-/* Dropdown options */
 
 div[data-baseweb="popover"] {
     background-color: #FFFFFF !important;
@@ -341,10 +80,7 @@ div[data-baseweb="popover"] li:hover {
     background-color: #EAF1ED !important;
 }
 
-/* ==========================================
-   FORM SUBMIT BUTTON
-========================================== */
-
+/* FORM SUBMIT BUTTON */
 div[data-testid="stFormSubmitButton"] button {
     background-color: var(--green) !important;
     color: var(--white) !important;
@@ -367,10 +103,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     border-color: var(--gold) !important;
 }
 
-/* ==========================================
-   TITLES
-========================================== */
-
+/* TITLES */
 .section-title {
     font-family: 'Playfair Display', serif;
     font-size: 30px;
@@ -384,10 +117,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     margin-bottom: 20px;
 }
 
-/* ==========================================
-   HERO
-========================================== */
-
+/* HERO */
 .hero {
     background: linear-gradient(110deg, #0C2F2B, #185348);
     padding: 65px 45px;
@@ -408,10 +138,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     max-width: 650px;
 }
 
-/* ==========================================
-   DESTINATIONS
-========================================== */
-
+/* DESTINATIONS */
 .destination-card {
     background: var(--white);
     border: 1px solid #E8EDF0;
@@ -441,10 +168,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     font-size: 12px;
 }
 
-/* ==========================================
-   PLANNER IMAGE
-========================================== */
-
+/* PLANNER IMAGE */
 .travel-intro {
     min-height: 610px;
     border-radius: 17px;
@@ -484,10 +208,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     font-weight: 700;
 }
 
-/* ==========================================
-   FEATURE CARDS
-========================================== */
-
+/* FEATURE CARDS */
 .feature-box {
     background: var(--white);
     border: 1px solid #E5E9ED;
@@ -507,10 +228,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     line-height: 1.7;
 }
 
-/* ==========================================
-   FOOTER
-========================================== */
-
+/* FOOTER */
 .footer {
     text-align: center;
     color: var(--muted) !important;
@@ -520,10 +238,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     border-top: 1px solid #E5E9ED;
 }
 
-/* ==========================================
-   TABLES AND RESULTS
-========================================== */
-
+/* TABLES AND RESULTS */
 .stDataFrame {
     width: 100%;
 }
@@ -547,21 +262,15 @@ div[data-testid="stMarkdownContainer"] td {
 ========================================== */
 
 @media screen and (max-width: 768px) {
-
     .block-container {
-        padding: 1rem 1rem 2rem !important;
+        padding: 0.8rem 1rem 1.5rem !important;
         max-width: 100% !important;
     }
 
+    /* Do not force every Streamlit column to 100% width.
+       Streamlit can wrap columns naturally on small screens. */
     div[data-testid="stHorizontalBlock"] {
-        flex-wrap: wrap !important;
         gap: 12px !important;
-    }
-
-    div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
-        min-width: 100% !important;
-        width: 100% !important;
-        flex: 1 1 100% !important;
     }
 
     .brand-tagline {
@@ -569,14 +278,14 @@ div[data-testid="stMarkdownContainer"] td {
     }
 
     .hero {
-        padding: 32px 22px !important;
-        margin: 12px 0 25px !important;
+        padding: 30px 20px !important;
+        margin: 10px 0 20px !important;
         border-radius: 15px !important;
     }
 
     .hero h1 {
-        font-size: 30px !important;
-        line-height: 1.35 !important;
+        font-size: 29px !important;
+        line-height: 1.3 !important;
     }
 
     .hero p {
@@ -586,29 +295,23 @@ div[data-testid="stMarkdownContainer"] td {
 
     .section-title {
         font-size: 25px !important;
-        line-height: 1.35 !important;
-        margin-top: 20px !important;
+        line-height: 1.3 !important;
+        margin-top: 12px !important;
+        margin-bottom: 5px !important;
     }
 
     .section-subtitle {
         font-size: 13px !important;
         line-height: 1.6 !important;
+        margin-bottom: 12px !important;
     }
 
-    h1 {
-        font-size: 27px !important;
-    }
-
-    h2 {
-        font-size: 23px !important;
-    }
-
-    h3 {
-        font-size: 19px !important;
-    }
+    h1 { font-size: 27px !important; }
+    h2 { font-size: 23px !important; }
+    h3 { font-size: 19px !important; }
 
     div[data-testid="stForm"] {
-        padding: 16px 13px !important;
+        padding: 15px 12px !important;
         border-radius: 12px !important;
         width: 100% !important;
     }
@@ -617,7 +320,7 @@ div[data-testid="stMarkdownContainer"] td {
     div[data-testid="stWidgetLabel"] *,
     div[data-testid="stForm"] label,
     div[data-testid="stForm"] label p {
-        color: var(--text) !important;
+        color: #123B35 !important;
         opacity: 1 !important;
         font-size: 13px !important;
         font-weight: 600 !important;
@@ -633,14 +336,14 @@ div[data-testid="stMarkdownContainer"] td {
 
     div[data-testid="stFormSubmitButton"] button {
         width: 100% !important;
-        min-height: 48px !important;
+        min-height: 46px !important;
         font-size: 14px !important;
     }
 
     .travel-intro {
         min-height: 350px !important;
-        padding: 23px !important;
-        margin-bottom: 15px !important;
+        padding: 22px !important;
+        margin-bottom: 12px !important;
     }
 
     .travel-intro h2 {
@@ -652,19 +355,27 @@ div[data-testid="stMarkdownContainer"] td {
         font-size: 13px !important;
     }
 
+    .destination-card {
+        margin-bottom: 5px !important;
+    }
+
     .destination-card img {
-        height: 190px !important;
+        height: 165px !important;
+    }
+
+    .destination-info {
+        padding: 12px !important;
     }
 
     .feature-box {
         min-height: auto !important;
-        padding: 17px !important;
-        margin-bottom: 8px !important;
+        padding: 15px !important;
+        margin-bottom: 5px !important;
     }
 
     div.stButton > button,
     div.stDownloadButton > button {
-        min-height: 45px !important;
+        min-height: 44px !important;
         font-size: 14px !important;
     }
 
@@ -679,24 +390,21 @@ div[data-testid="stMarkdownContainer"] td {
     }
 
     .footer {
-        padding: 20px 10px !important;
+        padding: 18px 10px !important;
         font-size: 11px !important;
+        margin-top: 20px !important;
     }
 }
 
-/* ==========================================
-   SMALL MOBILE SCREENS
-========================================== */
-
+/* SMALL MOBILE SCREENS */
 @media screen and (max-width: 400px) {
-
     .block-container {
         padding-left: 10px !important;
         padding-right: 10px !important;
     }
 
     .hero h1 {
-        font-size: 26px !important;
+        font-size: 25px !important;
     }
 
     .section-title {
@@ -706,8 +414,11 @@ div[data-testid="stMarkdownContainer"] td {
     div[data-testid="stForm"] {
         padding: 12px 10px !important;
     }
-}
 
+    .destination-card img {
+        height: 145px !important;
+    }
+}
 </style>
 """)
 
@@ -717,11 +428,9 @@ div[data-testid="stMarkdownContainer"] td {
 # ==========================================
 
 def show_header():
-
     col1, col2 = st.columns([3, 1])
 
     with col1:
-
         logo_col, text_col = st.columns([1, 4])
 
         with logo_col:
@@ -753,7 +462,6 @@ def show_header():
             )
 
     with col2:
-
         if st.button(
             "Plan Your Trip",
             key="header_plan_trip",
@@ -765,9 +473,7 @@ def show_header():
 
 
 def show_back_button():
-
     if st.session_state.page != "home":
-
         if st.button("← Back", key=f"back_{st.session_state.page}"):
             go_back()
 
@@ -777,7 +483,6 @@ def show_back_button():
 # ==========================================
 
 def select_destination(city):
-
     st.session_state.selected_destination = city
     navigate("planner")
 
@@ -787,22 +492,17 @@ def select_destination(city):
 # ==========================================
 
 def show_destination_cards(destinations):
-
     for row in range(0, len(destinations), 4):
-
         columns = st.columns(4)
 
         for i, col in enumerate(columns):
-
             index = row + i
-
             if index >= len(destinations):
                 break
 
             city, country, image = destinations[index]
 
             with col:
-
                 image_url = (
                     f"https://images.unsplash.com/{image}"
                     "?auto=format&fit=crop&w=700&q=80"
@@ -831,18 +531,15 @@ def show_destination_cards(destinations):
 # ==========================================
 
 def show_home():
-
     st.html("""
     <div class="hero">
         <div style="color:#d49a55;letter-spacing:2px;font-size:12px;">
             YOUR PERSONAL TRAVEL COMPANION
         </div>
-
         <h1>
             Explore the World.<br>
             One Journey at a Time.
         </h1>
-
         <p>
             Plan unforgettable journeys with your personal AI travel
             assistant. Discover destinations, explore attractions,
@@ -862,10 +559,7 @@ def show_home():
 
     st.markdown("---")
 
-    if st.button(
-        "Explore All Destinations",
-        use_container_width=True
-    ):
+    if st.button("Explore All Destinations", use_container_width=True):
         navigate("explore")
 
     st.html("""
@@ -906,14 +600,12 @@ def show_home():
 # ==========================================
 
 def show_explore_page():
-
     show_back_button()
 
     st.html("""
     <div class="section-title">
         Explore All Destinations
     </div>
-
     <div class="section-subtitle">
         Find your next adventure anywhere in the world.
     </div>
@@ -930,7 +622,6 @@ def show_explore_page():
         key="plan_destination",
         use_container_width=True
     ):
-
         if search.strip():
             select_destination(search.strip())
         else:
@@ -941,12 +632,9 @@ def show_explore_page():
     destinations = POPULAR_DESTINATIONS
 
     if search.strip():
-
         destinations = [
             item for item in POPULAR_DESTINATIONS
-            if search.lower() in (
-                item[0] + " " + item[1]
-            ).lower()
+            if search.lower() in (item[0] + " " + item[1]).lower()
         ]
 
         if not destinations:
@@ -974,7 +662,6 @@ def generate_journey(
     start_date,
     preferences
 ):
-
     if not GROQ_API_KEY:
         st.error("Groq API key is missing.")
         return None
@@ -1026,7 +713,6 @@ Important:
 """
 
     try:
-
         response = client.chat.completions.create(
             model="openai/gpt-oss-20b",
             messages=[
@@ -1046,7 +732,6 @@ Important:
         return response.choices[0].message.content
 
     except Exception as e:
-
         st.error(f"Unable to generate journey: {str(e)}")
         return None
 
@@ -1056,14 +741,12 @@ Important:
 # ==========================================
 
 def show_planner():
-
     show_back_button()
 
     st.html("""
     <div class="section-title">
         Plan Your Smart Journey
     </div>
-
     <div class="section-subtitle">
         Your next adventure is just a few details away.
     </div>
@@ -1072,40 +755,32 @@ def show_planner():
     left, right = st.columns([0.85, 1.15], gap="large")
 
     with left:
-
         st.html("""
         <div class="travel-intro">
-
             <div class="eyebrow">
                 DISCOVER. EXPLORE. EXPERIENCE.
             </div>
-
             <h2>
                 Your Next Adventure Starts Here.
             </h2>
-
             <p>
                 Every great journey begins with a plan.
                 Let Musafirly help you discover new places
                 and create a travel experience that matches
                 your interests, time and budget.
             </p>
-
             <ul>
                 <li>Personalized travel itineraries</li>
                 <li>Estimated trip budget</li>
                 <li>Attractions and local experiences</li>
             </ul>
-
         </div>
         """)
 
     with right:
-
         st.markdown("### Your Journey")
 
         with st.form("travel_form"):
-
             departure = st.text_input(
                 "Where are you travelling from?",
                 placeholder="e.g. Faisalabad, Pakistan"
@@ -1122,7 +797,6 @@ def show_planner():
             c1, c2 = st.columns(2)
 
             with c1:
-
                 start_date = st.date_input(
                     "Travel start date",
                     value=date.today() + timedelta(days=7),
@@ -1144,7 +818,6 @@ def show_planner():
                 )
 
             with c2:
-
                 budget = st.selectbox(
                     "Your total budget",
                     [
@@ -1181,7 +854,6 @@ def show_planner():
             )
 
         if submitted:
-
             if not departure.strip():
                 st.warning("Please enter your departure location.")
 
@@ -1189,11 +861,9 @@ def show_planner():
                 st.warning("Please enter your destination.")
 
             else:
-
                 with st.spinner(
                     "Musafirly is creating your personalized journey..."
                 ):
-
                     result = generate_journey(
                         departure.strip(),
                         destination.strip(),
@@ -1206,7 +876,6 @@ def show_planner():
                     )
 
                 if result:
-
                     st.session_state.travel_result = result
 
                     st.session_state.trip_data = {
@@ -1263,7 +932,6 @@ def show_planner():
 # ==========================================
 
 def generate_pdf(content, departure, destination):
-
     buffer = io.BytesIO()
 
     doc = SimpleDocTemplate(
@@ -1349,7 +1017,6 @@ def generate_pdf(content, departure, destination):
     ))
 
     def clean_text(text):
-
         replacements = {
             "\u25a0": "-",
             "\u2011": "-",
@@ -1369,57 +1036,33 @@ def generate_pdf(content, departure, destination):
         return text
 
     def format_inline(text):
-
         text = escape(clean_text(text))
-
-        text = re.sub(
-            r'\*\*(.*?)\*\*',
-            r'<b>\1</b>',
-            text
-        )
-
-        text = re.sub(
-            r'(?<!\*)\*([^*]+)\*(?!\*)',
-            r'<i>\1</i>',
-            text
-        )
-
+        text = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', text)
+        text = re.sub(r'(?<!\*)\*([^*]+)\*(?!\*)', r'<i>\1</i>', text)
         text = re.sub(
             r'`(.*?)`',
             r'<font name="Courier">\1</font>',
             text
         )
-
         return text
 
-    story = []
-
-    story.append(Paragraph("MUSAFIRLY", styles["Brand"]))
-
-    story.append(Paragraph(
-        "Discover More. Travel Better.",
-        styles["Subtitle"]
-    ))
-
-    story.append(HRFlowable(
-        width="100%",
-        thickness=1.5,
-        color=gold,
-        spaceAfter=18
-    ))
-
-    story.append(Paragraph(
-        "Travel Plan",
-        styles["Section"]
-    ))
-
-    story.append(Paragraph(
-        f"<b>From:</b> {escape(clean_text(departure))}<br/>"
-        f"<b>Destination:</b> {escape(clean_text(destination))}",
-        styles["BodyCustom"]
-    ))
-
-    story.append(Spacer(1, 12))
+    story = [
+        Paragraph("MUSAFIRLY", styles["Brand"]),
+        Paragraph("Discover More. Travel Better.", styles["Subtitle"]),
+        HRFlowable(
+            width="100%",
+            thickness=1.5,
+            color=gold,
+            spaceAfter=18
+        ),
+        Paragraph("Travel Plan", styles["Section"]),
+        Paragraph(
+            f"<b>From:</b> {escape(clean_text(departure))}<br/>"
+            f"<b>Destination:</b> {escape(clean_text(destination))}",
+            styles["BodyCustom"]
+        ),
+        Spacer(1, 12)
+    ]
 
     lines = content.splitlines()
 
@@ -1427,18 +1070,12 @@ def generate_pdf(content, departure, destination):
         lines = lines[1:]
 
     def is_table_line(line):
-
-        return (
-            "|" in line and
-            line.strip().startswith("|")
-        )
+        return "|" in line and line.strip().startswith("|")
 
     def parse_table(table_lines):
-
         data = []
 
         for line in table_lines:
-
             cells = [
                 cell.strip()
                 for cell in line.strip().strip("|").split("|")
@@ -1451,10 +1088,7 @@ def generate_pdf(content, departure, destination):
                 continue
 
             data.append([
-                Paragraph(
-                    format_inline(cell),
-                    styles["TableCustom"]
-                )
+                Paragraph(format_inline(cell), styles["TableCustom"])
                 for cell in cells
             ])
 
@@ -1465,9 +1099,7 @@ def generate_pdf(content, departure, destination):
 
         for row in data:
             while len(row) < columns:
-                row.append(
-                    Paragraph("", styles["TableCustom"])
-                )
+                row.append(Paragraph("", styles["TableCustom"]))
 
         available_width = A4[0] - 84
 
@@ -1498,7 +1130,6 @@ def generate_pdf(content, departure, destination):
     i = 0
 
     while i < len(lines):
-
         line = lines[i].strip()
 
         if not line:
@@ -1506,12 +1137,9 @@ def generate_pdf(content, departure, destination):
             continue
 
         if is_table_line(line):
-
             table_lines = []
 
-            while i < len(lines) and is_table_line(
-                lines[i].strip()
-            ):
+            while i < len(lines) and is_table_line(lines[i].strip()):
                 table_lines.append(lines[i].strip())
                 i += 1
 
@@ -1519,7 +1147,6 @@ def generate_pdf(content, departure, destination):
             continue
 
         if line in ("---", "***", "___"):
-
             story.append(HRFlowable(
                 width="100%",
                 thickness=0.5,
@@ -1527,128 +1154,90 @@ def generate_pdf(content, departure, destination):
                 spaceBefore=7,
                 spaceAfter=7
             ))
-
             i += 1
             continue
 
-        heading_match = re.match(
-            r'^(#{1,3})\s*(.*)',
-            line
-        )
-
-        bold_heading = re.match(
-            r'^\*\*(\d+\.\s+.*?)\*\*$',
-            line
-        )
+        heading_match = re.match(r'^(#{1,3})\s*(.*)', line)
+        bold_heading = re.match(r'^\*\*(\d+\.\s+.*?)\*\*$', line)
 
         if heading_match:
-
             level = len(heading_match.group(1))
             heading = heading_match.group(2)
-
             style = (
                 styles["Section"]
                 if level <= 2
                 else styles["Subheading"]
             )
-
-            story.append(Paragraph(
-                format_inline(heading),
-                style
-            ))
-
+            story.append(Paragraph(format_inline(heading), style))
             i += 1
             continue
 
         if bold_heading:
-
             story.append(Paragraph(
                 format_inline(bold_heading.group(1)),
                 styles["Section"]
             ))
-
             i += 1
             continue
 
         if line.startswith(">"):
-
             quote = line.lstrip(">").strip()
-
             story.append(Paragraph(
                 "<i>" + format_inline(quote) + "</i>",
                 styles["BodyCustom"]
             ))
-
             i += 1
             continue
 
         if line.startswith(("- ", "* ")):
-
             bullet = line[2:].strip()
-
             story.append(Paragraph(
                 "&bull; " + format_inline(bullet),
                 styles["BulletCustom"]
             ))
-
             i += 1
             continue
 
         number_match = re.match(r'^(\d+)\.\s+(.*)', line)
 
         if number_match:
-
             number = number_match.group(1)
             text = number_match.group(2)
-
             story.append(Paragraph(
                 f"<b>{number}.</b> " + format_inline(text),
                 styles["BulletCustom"]
             ))
-
             i += 1
             continue
 
-        story.append(Paragraph(
-            format_inline(line),
-            styles["BodyCustom"]
-        ))
-
+        story.append(Paragraph(format_inline(line), styles["BodyCustom"]))
         i += 1
 
-    story.append(Spacer(1, 20))
-
-    story.append(HRFlowable(
-        width="100%",
-        thickness=1,
-        color=gold
-    ))
-
-    story.append(Spacer(1, 10))
-
-    story.append(Paragraph(
-        "Created with <b>MUSAFIRLY</b> - Discover More. Travel Better.",
-        ParagraphStyle(
-            "FooterCustom",
-            parent=styles["Normal"],
-            fontSize=8,
-            textColor=green,
-            alignment=TA_CENTER
+    story.extend([
+        Spacer(1, 20),
+        HRFlowable(width="100%", thickness=1, color=gold),
+        Spacer(1, 10),
+        Paragraph(
+            "Created with <b>MUSAFIRLY</b> - Discover More. Travel Better.",
+            ParagraphStyle(
+                "FooterCustom",
+                parent=styles["Normal"],
+                fontSize=8,
+                textColor=green,
+                alignment=TA_CENTER
+            )
         )
-    ))
+    ])
 
     def add_page_number(canvas, document):
-
         canvas.saveState()
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.HexColor("#64748B"))
-
         canvas.drawCentredString(
             A4[0] / 2,
             25,
             f"Page {document.page}"
         )
-
         canvas.restoreState()
 
     doc.build(
@@ -1658,7 +1247,6 @@ def generate_pdf(content, departure, destination):
     )
 
     buffer.seek(0)
-
     return buffer.getvalue()
 
 
@@ -1667,11 +1255,9 @@ def generate_pdf(content, departure, destination):
 # ==========================================
 
 def show_result():
-
     show_back_button()
 
     trip = st.session_state.trip_data
-
     departure = trip.get("departure", "")
     destination = trip.get("destination", "")
     result = st.session_state.travel_result
@@ -1680,23 +1266,16 @@ def show_result():
     <div class="section-title">
         Your Personalized Travel Plan
     </div>
-
     <div class="section-subtitle">
         Your journey is ready. Explore your personalized itinerary.
     </div>
     """)
 
     st.markdown(f"### {escape(departure)} to {escape(destination)}")
-
     st.markdown(result)
-
     st.markdown("---")
 
-    pdf_file = generate_pdf(
-        result,
-        departure,
-        destination
-    )
+    pdf_file = generate_pdf(result, departure, destination)
 
     filename = (
         destination.lower()
@@ -1713,17 +1292,12 @@ def show_result():
         use_container_width=True
     )
 
-    if st.button(
-        "Plan Another Trip",
-        use_container_width=True
-    ):
-
+    if st.button("Plan Another Trip", use_container_width=True):
         st.session_state.selected_destination = ""
         st.session_state.travel_result = ""
         st.session_state.trip_data = {}
         st.session_state.history = ["home"]
         st.session_state.page = "explore"
-
         st.rerun()
 
 
@@ -1732,7 +1306,6 @@ def show_result():
 # ==========================================
 
 def show_footer():
-
     st.html("""
     <div class="footer">
         <strong>MUSAFIRLY</strong><br>
@@ -1747,23 +1320,15 @@ def show_footer():
 # ==========================================
 
 show_header()
-
 st.markdown("---")
 
 if st.session_state.page == "home":
-
     show_home()
-
 elif st.session_state.page == "explore":
-
     show_explore_page()
-
 elif st.session_state.page == "planner":
-
     show_planner()
-
 elif st.session_state.page == "result":
-
     show_result()
 
 show_footer()
